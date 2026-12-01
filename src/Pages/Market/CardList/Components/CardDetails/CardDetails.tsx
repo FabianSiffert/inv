@@ -9,7 +9,7 @@ import { spriteUrl } from '../../../../../util/api/pokemonTGC/model/Pokemon'
 import { setPath } from '../../../../../util/api/pokemonTGC/model/PokemonSet'
 import { mainSetIdOf } from '../../../../../util/api/pokemonTGC/setGroups'
 import { formatSetReleaseDate } from '../../../../../util/format/date'
-import { useImageOverride } from '../../../../../util/overrides/cardOverrides'
+import { useCardImageSources } from '../../../../../util/overrides/cardOverrides'
 import { isSecretRare } from '../../../../../util/ui/sort/rarity'
 import { useLocalizedName, useStrings } from '../../../../../util/ui/language/LanguageProvider'
 import { SearchContext } from '../../../../../util/ui/search/SearchProvider'
@@ -42,7 +42,7 @@ export function CardDetails(props: CardDetailsProps) {
   const cardName = useLocalizedName(props.card)
   const t = useStrings()
   const [isZoomOpen, setZoomOpen] = useState(false)
-  const imageSources = [useImageOverride(props.card.id)?.source, props.card.images.large, props.card.images.small]
+  const { sources: imageSources, imageToggle } = useCardImageSources(props.card)
   const pokedexNumber = props.card.nationalPokedexNumbers?.[0]
 
   return (
@@ -53,7 +53,7 @@ export function CardDetails(props: CardDetailsProps) {
           <button type='button' className={styles.closeButton} aria-label={t.close} onClick={props.onClose}>
             ×
           </button>
-          <AdminCardActions card={props.card} className={styles.adminActions} />
+          <AdminCardActions card={props.card} imageToggle={imageToggle} className={styles.adminActions} />
           <div className={styles.imageColumn}>
             <button type='button' className={styles.cardLargeImage} onClick={() => setZoomOpen(true)} aria-label={t.zoomInto(cardName)}>
               <CardImage sources={imageSources} alt={cardName} pokedexNumber={pokedexNumber} />

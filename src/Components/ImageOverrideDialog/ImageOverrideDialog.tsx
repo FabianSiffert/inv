@@ -3,19 +3,31 @@ import { FormEvent, useContext, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { PokemonCard } from '../../util/api/pokemonTGC/model/PokemonCard'
 import { AdminContext } from '../../util/admin/AdminProvider'
-import { cardOverridesQueryKey, isValidImageUrl, useImageOverride, useOriginalImageAvailable } from '../../util/overrides/cardOverrides'
+import {
+  cardOverridesQueryKey,
+  ImageSourceToggle,
+  isValidImageUrl,
+  useImageOverride,
+  useOriginalImageAvailable
+} from '../../util/overrides/cardOverrides'
 import { useLocalizedName, useStrings } from '../../util/ui/language/LanguageProvider'
 import { useModalBehaviour } from '../../util/ui/useModalBehaviour'
 import styles from './ImageOverrideDialog.module.scss'
 
 type CloudOverrides = typeof import('../../util/overrides/cloudOverrides')
 
-export function AdminCardActions({ card, className }: { card: PokemonCard; className?: string }) {
+interface AdminCardActionsProps {
+  card: PokemonCard
+  imageToggle?: ImageSourceToggle
+  className?: string
+}
+
+export function AdminCardActions(props: AdminCardActionsProps) {
   const { isAdmin } = useContext(AdminContext)
   if (!isAdmin) {
     return null
   }
-  return <AdminActions card={card} className={className} />
+  return <AdminActions {...props} />
 }
 
 export function AdminImageBadges({ card }: { card: PokemonCard }) {
@@ -28,7 +40,7 @@ export function AdminImageBadges({ card }: { card: PokemonCard }) {
 
 function ImageBadges({ card }: { card: PokemonCard }) {
   const t = useStrings()
-  const isOriginalAvailable = useOriginalImageAvailable(card.id)
+  const isOriginalAvailable = useOriginalImageAvailable(card)
   const isStored = useImageOverride(card.id)?.isStored == true
   if (!isStored && !isOriginalAvailable) {
     return null
@@ -49,12 +61,17 @@ function ImageBadges({ card }: { card: PokemonCard }) {
   )
 }
 
-function AdminActions({ card, className }: { card: PokemonCard; className?: string }) {
+function AdminActions({ card, imageToggle, className }: AdminCardActionsProps) {
   const t = useStrings()
   const [isOpen, setOpen] = useState(false)
 
   return (
     <div className={className}>
+      {imageToggle && (
+        <button type='button' className={styles.sourceChip} aria-pressed={imageToggle.isShowingApiImage} onClick={imageToggle.toggle}>
+          {imageToggle.isShowingApiImage ? t.showReplacementImage : t.showApiImage}
+        </button>
+      )}
       <button type='button' className={styles.editChip} title={t.editCard} onClick={() => setOpen(true)}>
         {t.edit}
       </button>
@@ -73,7 +90,7 @@ function ImageOverrideDialog({ card, onClose }: { card: PokemonCard; onClose: ()
   const queryClient = useQueryClient()
   const override = useImageOverride(card.id)
   const pendingUrl = override?.pendingUrl
-  const isOriginalAvailable = useOriginalImageAvailable(card.id)
+  const isOriginalAvailable = useOriginalImageAvailable(card)
   const [url, setUrl] = useState(pendingUrl ?? '')
   const [saveState, setSaveState] = useState<SaveState>('idle')
   const [failedPreview, setFailedPreview] = useState<string | undefined>(undefined)

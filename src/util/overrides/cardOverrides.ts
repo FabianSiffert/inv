@@ -1,4 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { PokemonCard } from '../api/pokemonTGC/model/PokemonCard'
 
 export interface CardOverrides {
   images: Record<string, string>
@@ -115,10 +117,42 @@ export const useImageOverride = (cardId: string): ImageOverride | undefined => {
   return { source: pendingUrl, isStored: false, pendingUrl }
 }
 
-export const useOriginalImageAvailable = (cardId: string): boolean => {
-  const hasOverride = useCardOverrides().data?.images[cardId] != undefined
-  const originalAvailable = useLocalOverrides().data?.originalAvailable.includes(cardId) ?? false
-  return hasOverride && originalAvailable
+const imageLoads = (url: string) =>
+  new Promise<boolean>((resolve) => {
+    const image = new Image()
+    image.onload = () => resolve(image.naturalWidth > 0)
+    image.onerror = () => resolve(false)
+    image.src = url
+  })
+
+export const useOriginalImageAvailable = (card: PokemonCard): boolean => {
+  const hasOverride = useCardOverrides().data?.images[card.id] != undefined
+  const isListed = useLocalOverrides().data?.originalAvailable.includes(card.id) ?? false
+  const original = card.images.large ?? card.images.small
+  const isLoadable = useQuery({
+    queryKey: ['imageLoads', original],
+    queryFn: () => imageLoads(original as string),
+    enabled: hasOverride && original != undefined,
+    staleTime: 1000 * 60 * 5
+  }).data
+  return hasOverride && (isLoadable ?? isListed)
+}
+
+export interface ImageSourceToggle {
+  isShowingApiImage: boolean
+  toggle: () => void
+}
+
+export const useCardImageSources = (card: PokemonCard) => {
+  const override = useImageOverride(card.id)?.source
+  const [apiImageCardId, setApiImageCardId] = useState<string | undefined>(undefined)
+  const isShowingApiImage = override != undefined && apiImageCardId == card.id
+  const imageToggle: ImageSourceToggle | undefined =
+    override == undefined ? undefined : { isShowingApiImage, toggle: () => setApiImageCardId(isShowingApiImage ? undefined : card.id) }
+  return {
+    sources: [isShowingApiImage ? undefined : override, card.images.large, card.images.small],
+    imageToggle
+  }
 }
 
 export const isValidImageUrl = (value: string): boolean => {

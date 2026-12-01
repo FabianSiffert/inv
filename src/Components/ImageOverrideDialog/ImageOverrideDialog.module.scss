@@ -148,6 +148,7 @@
 }
 
 .editChip,
+.sourceChip,
 .storedBadge,
 .apiBadge {
   @include surface($surfaceRadiusSmall);
@@ -161,6 +162,15 @@
 .editChip {
   @include surfaceInteractive($surfaceRadiusSmall);
   @include pastel(var(--elementYellow), 60%);
+}
+
+.sourceChip {
+  @include surfaceInteractive($surfaceRadiusSmall);
+  @include pastel(var(--elementBlue), 45%);
+
+  &[aria-pressed='true'] {
+    @include pastel(var(--elementGreen), 55%);
+  }
 }
 
 .apiBadge {
