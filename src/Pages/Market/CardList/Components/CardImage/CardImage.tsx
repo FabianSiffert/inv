@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { SyntheticEvent, useEffect, useRef, useState } from 'react'
 import { spriteUrl } from '../../../../../util/api/pokemonTGC/model/Pokemon'
 import styles from './CardImage.module.scss'
 
@@ -14,10 +14,12 @@ type RetryState = 'initial' | 'waiting' | 'retrying'
 
 const retryDelayMilliseconds = 3000
 const failedSources = new Set<string>()
+const landscapeSources = new Set<string>()
 
 export function CardImage(props: CardImageProps) {
   const [retryState, setRetryState] = useState<RetryState>('initial')
   const [, setFailedSourceCount] = useState(0)
+  const [, setLandscapeSourceCount] = useState(0)
   const [hasSpriteFailed, setSpriteFailed] = useState(false)
   const retryTimeout = useRef<number | undefined>(undefined)
 
@@ -37,6 +39,15 @@ export function CardImage(props: CardImageProps) {
     failedSources.add(source)
     setRetryState('initial')
     setFailedSourceCount((previous) => previous + 1)
+  }
+
+  const handleLoad = (event: SyntheticEvent<HTMLImageElement>) => {
+    const image = event.currentTarget
+    if (source == undefined || landscapeSources.has(source) || image.naturalWidth <= image.naturalHeight) {
+      return
+    }
+    landscapeSources.add(source)
+    setLandscapeSourceCount((previous) => previous + 1)
   }
 
   if (source == undefined || retryState == 'waiting') {
@@ -65,6 +76,8 @@ export function CardImage(props: CardImageProps) {
       alt={props.alt}
       loading={props.lazy ? 'lazy' : undefined}
       decoding='async'
+      data-orientation={landscapeSources.has(source) ? 'landscape' : undefined}
+      onLoad={handleLoad}
       onError={handleError}
     />
   )

@@ -43,6 +43,15 @@ $zoomOutCursor:
   &.animated {
     transition: transform 220ms $archEase;
   }
+
+  &:has(img[data-orientation='landscape']) {
+    width: min(92vw, calc(88vh * 88 / 63));
+
+    .tilt,
+    .image {
+      aspect-ratio: 88 / 63;
+    }
+  }
 }
 
 .tilt {

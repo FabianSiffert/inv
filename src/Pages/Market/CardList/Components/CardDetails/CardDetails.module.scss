@@ -116,6 +116,10 @@
     height: auto;
     transition: transform 600ms $archEase;
     @include cardImageStyle;
+
+    &[data-orientation='landscape'] {
+      aspect-ratio: 88 / 63;
+    }
   }
 
   &:hover > img {

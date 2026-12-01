@@ -89,6 +89,10 @@
     url('../ImageZoom/zoom-in-cursor.png') 13 13,
     zoom-in;
   @include pastel(var(--tint, var(--elementBlue)));
+
+  &:has(img[data-orientation='landscape']) {
+    width: calc(12rem * 88 / 63);
+  }
 }
 
 .cardImage {
@@ -96,4 +100,8 @@
   width: 100%;
   height: auto;
   @include cardImageStyle;
+
+  &[data-orientation='landscape'] {
+    aspect-ratio: 88 / 63;
+  }
 }

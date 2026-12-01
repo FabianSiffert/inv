@@ -107,6 +107,11 @@
   object-fit: contain;
   background-color: var(--card-background-color);
   @include cardImageStyle;
+
+  &[data-orientation='landscape'] {
+    transform: rotate(90deg) scale(calc(88 / 63));
+    background-color: transparent;
+  }
 }
 
 .cardInformationWrapper {
