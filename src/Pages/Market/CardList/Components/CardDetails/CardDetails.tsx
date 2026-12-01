@@ -89,7 +89,12 @@ export function CardNavigation(props: CardNavigationProps) {
         ‹
       </button>
       <span className={styles.navigationPosition}>
-        {props.position} / {props.count}
+        <span className={styles.navigationPositionSizer} aria-hidden='true'>
+          {props.count} / {props.count}
+        </span>
+        <span>
+          {props.position} / {props.count}
+        </span>
       </span>
       <button type='button' className={styles.navigationButton} aria-label={t.nextCard} disabled={!props.onNext} onClick={props.onNext}>
         ›

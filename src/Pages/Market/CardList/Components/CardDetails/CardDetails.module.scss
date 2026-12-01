@@ -21,7 +21,7 @@
   position: relative;
   box-sizing: border-box;
   width: 100%;
-  max-height: calc(100vh - 6rem);
+  max-height: calc(100vh - var(--details-top) - 3rem);
   overflow-y: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -36,11 +36,12 @@
 }
 
 .cardDetailsPositioner {
+  --details-top: max(3rem, calc(50vh - 20rem));
   position: fixed;
   z-index: $zOverlay;
-  top: 50%;
+  top: var(--details-top);
   left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translateX(-50%);
   width: min(72rem, calc(100vw - 6rem));
 }
 
@@ -119,6 +120,7 @@
 
     &[data-orientation='landscape'] {
       aspect-ratio: 88 / 63;
+      margin-block: calc((88 / 63 - 63 / 88) * 50%);
     }
   }
 
@@ -161,9 +163,19 @@
 
 .navigationPosition {
   @include typoFieldValue;
+  display: inline-grid;
+  justify-items: center;
   font-size: 0.85rem;
   color: var(--secondary-color);
   font-variant-numeric: tabular-nums;
+
+  > span {
+    grid-area: 1 / 1;
+  }
+}
+
+.navigationPositionSizer {
+  visibility: hidden;
 }
 
 .detailsColumn {
