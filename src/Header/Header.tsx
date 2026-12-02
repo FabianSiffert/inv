@@ -20,6 +20,11 @@ export default function Header() {
             <LoadingSpinner isActive={isBusy} />
           </div>
         </div>
+        {headerItem == undefined && (
+          <div className={`${styles.busySlot} ${styles.busySlotCompact}`}>
+            <LoadingSpinner isActive={isBusy} />
+          </div>
+        )}
         <div className={styles.navigation}>
           <WebNavigation />
         </div>
