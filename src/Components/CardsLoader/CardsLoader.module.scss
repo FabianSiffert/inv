@@ -1,0 +1,68 @@
+$pixel: 0.2rem;
+$bobDuration: 1.2s;
+$cardDelay: 0.15s;
+
+.loader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: $pixel * 3;
+  min-height: 50vh;
+  opacity: 0;
+  animation: appear 0.2s ease 0.25s forwards;
+}
+
+.card {
+  display: flex;
+  animation: bob $bobDuration steps(1, end) infinite;
+
+  svg {
+    height: $pixel * 14;
+    width: auto;
+  }
+
+  &:nth-child(2) {
+    animation-delay: $cardDelay;
+  }
+
+  &:nth-child(3) {
+    animation-delay: $cardDelay * 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+}
+
+@keyframes appear {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes bob {
+  0% {
+    transform: translateY(0);
+  }
+  10% {
+    transform: translateY(-$pixel);
+  }
+  20% {
+    transform: translateY(-$pixel * 2);
+  }
+  30% {
+    transform: translateY(-$pixel * 3);
+  }
+  40% {
+    transform: translateY(-$pixel * 2);
+  }
+  50% {
+    transform: translateY(-$pixel);
+  }
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+}
