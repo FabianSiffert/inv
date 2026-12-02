@@ -4,6 +4,7 @@ import { CardEntry } from '../../util/api/pokemonTGC/model/PokemonCard'
 import { printDisplayPrice } from '../../util/cardPrice'
 import { formatPrice, toEur } from '../../util/format/price'
 import { useStrings } from '../../util/ui/language/LanguageProvider'
+import InfoHint from '../InfoHint/InfoHint'
 import styles from './CardsValue.module.scss'
 
 interface CardsValueProps {
@@ -44,13 +45,14 @@ export default function CardsValue({ entries, label, meta, showPricedTotal = tru
       )}
       <span className={styles.label}>{label}</span>
       <span className={styles.amount}>{formatPrice(total)}</span>
-      {pricedCount < entries.length && (
-        <span className={styles.coverage}>{showPricedTotal ? t.pricedOf(pricedCount, entries.length) : t.pricedCount(pricedCount)}</span>
-      )}
-      {convertedCount > 0 && (
-        <span className={styles.coverage} title={rate && t.usdConversionRate(rate)}>
-          {t.convertedFromUsd(convertedCount)}
-        </span>
+      {(pricedCount < entries.length || convertedCount > 0) && (
+        <InfoHint label={t.priceDetails}>
+          {pricedCount < entries.length && (
+            <span>{showPricedTotal ? t.pricedOf(pricedCount, entries.length) : t.pricedCount(pricedCount)}</span>
+          )}
+          {convertedCount > 0 && <span>{t.convertedFromUsd(convertedCount)}</span>}
+          {convertedCount > 0 && rate && <span className={styles.rate}>{t.usdConversionRate(rate)}</span>}
+        </InfoHint>
       )}
     </div>
   )

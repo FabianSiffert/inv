@@ -67,6 +67,7 @@ const en = {
   pricedCount: (priced: number) => `${priced} priced`,
   convertedFromUsd: (count: number) => `${count} converted from USD`,
   usdConversionRate: (rate: string) => `Converted at 1 USD = ${rate}`,
+  priceDetails: 'Price details',
   germanListings: 'German listings on Cardmarket',
 
   favorites: 'Favorites',
@@ -297,6 +298,7 @@ const de: Strings = {
   pricedCount: (priced: number) => `${priced} mit Preis`,
   convertedFromUsd: (count: number) => `${count} aus USD umgerechnet`,
   usdConversionRate: (rate: string) => `Umgerechnet mit 1 USD = ${rate}`,
+  priceDetails: 'Preisdetails',
   germanListings: 'Deutsche Angebote auf Cardmarket',
 
   favorites: 'Favoriten',
