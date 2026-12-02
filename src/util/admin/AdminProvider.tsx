@@ -18,9 +18,13 @@ const AdminProvider: React.FC<Props> = ({ children }) => {
   const { status, user } = useContext(AuthContext)
   const uid = status == 'signedIn' ? user?.uid : undefined
   const [isAdmin, setIsAdmin] = useState(false)
+  const [adminUid, setAdminUid] = useState(uid)
+  if (adminUid != uid) {
+    setAdminUid(uid)
+    setIsAdmin(false)
+  }
 
   useEffect(() => {
-    setIsAdmin(false)
     if (uid == undefined) {
       return
     }

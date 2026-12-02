@@ -11,13 +11,11 @@ let startTarget: StartTarget | undefined
 export default function StartRoute() {
   const { favorites, isLoading, error } = useContext(FavoritesContext)
 
-  if (startTarget == undefined && (!isLoading || error != undefined)) {
-    startTarget = favorites.length > 0 ? 'favorites' : 'market'
-  }
-  const target = startTarget
+  const isReady = !isLoading || error != undefined
+  const target = startTarget ?? (isReady ? (favorites.length > 0 ? 'favorites' : 'market') : undefined)
 
   useEffect(() => {
-    if (target == 'favorites') {
+    if (target != undefined) {
       startTarget = 'market'
     }
   }, [target])

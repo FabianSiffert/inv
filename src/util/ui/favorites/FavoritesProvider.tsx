@@ -53,6 +53,16 @@ const FavoritesProvider: React.FC<Props> = ({ children }) => {
   const [error, setError] = useState<FavoritesError | undefined>(undefined)
   const [unmergedFavorites, setUnmergedFavorites] = useState<Favorite[] | undefined>(undefined)
   const cloudModule = useRef<Promise<CloudFavorites> | undefined>(undefined)
+  const [favoritesUid, setFavoritesUid] = useState(uid)
+  if (favoritesUid != uid) {
+    setFavoritesUid(uid)
+    if (uid == undefined) {
+      setCloudFavorites(undefined)
+      setUnmergedFavorites(undefined)
+    } else {
+      setError(undefined)
+    }
+  }
 
   const loadCloud = useCallback((): Promise<CloudFavorites> => {
     if (cloudModule.current == undefined) {
@@ -67,14 +77,11 @@ const FavoritesProvider: React.FC<Props> = ({ children }) => {
 
   useEffect(() => {
     if (uid == undefined) {
-      setCloudFavorites(undefined)
-      setUnmergedFavorites(undefined)
       return
     }
     let cancelled = false
     let compared = false
     let unsubscribe: (() => void) | undefined
-    setError(undefined)
     loadCloud()
       .then((module) => {
         if (cancelled) {

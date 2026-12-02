@@ -51,8 +51,6 @@ export function ImageZoom({ sources, alt, pokedexNumber, onClose }: ImageZoomPro
 
   const [transform, setTransform] = useState<Transform>(initialTransform)
   const [isGesturing, setGesturing] = useState(false)
-  const transformRef = useRef(transform)
-  transformRef.current = transform
   const pointers = useRef(new Map<number, Point>())
   const gesture = useRef<Gesture | undefined>(undefined)
   const lastTapTime = useRef(0)
@@ -112,12 +110,12 @@ export function ImageZoom({ sources, alt, pokedexNumber, onClose }: ImageZoomPro
   }
 
   const toggleZoom = (point: Point) => {
-    const current = transformRef.current
+    const current = transform
     setTransform(current.scale > 1 ? initialTransform : zoomAround(point, point, tapZoomScale, current))
   }
 
   const handleTap = (point: Point, pointerType: string) => {
-    if (transformRef.current.scale == 1 && !isOnImage(point)) {
+    if (transform.scale == 1 && !isOnImage(point)) {
       onClose()
       return
     }
@@ -135,7 +133,7 @@ export function ImageZoom({ sources, alt, pokedexNumber, onClose }: ImageZoomPro
   }
 
   const startPan = (point: Point, moved: boolean) => {
-    gesture.current = { kind: 'pan', start: point, startTransform: transformRef.current, moved }
+    gesture.current = { kind: 'pan', start: point, startTransform: transform, moved }
   }
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -152,7 +150,7 @@ export function ImageZoom({ sources, alt, pokedexNumber, onClose }: ImageZoomPro
         kind: 'pinch',
         startDistance: distance(first, second),
         startMidpoint: midpoint(first, second),
-        startTransform: transformRef.current
+        startTransform: transform
       }
       setGesturing(true)
     } else {
@@ -162,7 +160,7 @@ export function ImageZoom({ sources, alt, pokedexNumber, onClose }: ImageZoomPro
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const point = { x: event.clientX, y: event.clientY }
-    if (event.pointerType == 'mouse' && pointers.current.size == 0 && transformRef.current.scale == 1) {
+    if (event.pointerType == 'mouse' && pointers.current.size == 0 && transform.scale == 1) {
       if (isOnImage(point)) {
         tiltTowards(point)
       } else {
@@ -216,7 +214,7 @@ export function ImageZoom({ sources, alt, pokedexNumber, onClose }: ImageZoomPro
   const handleWheel = (event: WheelEvent<HTMLDivElement>) => {
     resetTilt()
     const point = { x: event.clientX, y: event.clientY }
-    const current = transformRef.current
+    const current = transform
     setTransform(zoomAround(point, point, current.scale * Math.exp(-event.deltaY * wheelZoomSpeed), current))
   }
 

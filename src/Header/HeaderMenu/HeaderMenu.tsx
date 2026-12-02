@@ -16,7 +16,8 @@ export default function HeaderMenu() {
   const { tileSize, cycleTileSize } = useContext(TileSizeContext)
   const { isAdmin } = useContext(AdminContext)
   const t = useStrings()
-  const [isOpen, setOpen] = useState(false)
+  const [isOpen, setOpen] = useState(error != undefined)
+  const [shownAuth, setShownAuth] = useState({ error, status })
   const wrapperRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
 
@@ -43,9 +44,10 @@ export default function HeaderMenu() {
     }
   }, [isOpen])
 
-  useEffect(() => {
+  if (shownAuth.error != error || shownAuth.status != status) {
+    setShownAuth({ error, status })
     setOpen(error != undefined)
-  }, [error, status])
+  }
 
   const choose = (action: () => void) => {
     action()

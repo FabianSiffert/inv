@@ -113,6 +113,11 @@ export default function Title() {
   const location = useLocation()
   const currentMode = modeOfPath(location.pathname)
   const [pendingMode, setPendingMode] = useState<Mode | undefined>(undefined)
+  const [pendingModeOrigin, setPendingModeOrigin] = useState(currentMode)
+  if (pendingModeOrigin != currentMode) {
+    setPendingModeOrigin(currentMode)
+    setPendingMode(undefined)
+  }
   const shownMode = pendingMode ?? currentMode
   const [isOpen, setOpen] = useState(false)
   const wrapperRef = useRef<HTMLDivElement>(null)
@@ -125,10 +130,6 @@ export default function Title() {
     }
     store(browseModeSettings[currentMode].storageKey, `${location.pathname}${withoutOpenCard(location.search)}`)
   }, [currentMode, location.pathname, location.search])
-
-  useEffect(() => {
-    setPendingMode(undefined)
-  }, [currentMode])
 
   const close = useCallback(() => setOpen(false), [])
   useDismissable(isOpen, close, wrapperRef, triggerRef)

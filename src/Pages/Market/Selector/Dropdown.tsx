@@ -1,4 +1,4 @@
-import { CSSProperties, ReactNode, useEffect, useRef } from 'react'
+import { CSSProperties, ReactNode, useEffect, useEffectEvent, useRef } from 'react'
 import styles from './Dropdown.module.scss'
 import OptionGrid, { OptionGridItem } from './OptionGrid'
 
@@ -19,8 +19,7 @@ interface DropdownProps {
 export default function Dropdown(props: DropdownProps) {
   const wrapperRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
-  const setOpenRef = useRef(props.setOpen)
-  setOpenRef.current = props.setOpen
+  const close = useEffectEvent(() => props.setOpen(false))
   const selectedOption = props.options.find((option) => option.id == props.selectedId)
 
   useEffect(() => {
@@ -30,12 +29,12 @@ export default function Dropdown(props: DropdownProps) {
 
     const onPointerDown = (event: MouseEvent) => {
       if (wrapperRef.current != null && !wrapperRef.current.contains(event.target as Node)) {
-        setOpenRef.current(false)
+        close()
       }
     }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key == 'Escape') {
-        setOpenRef.current(false)
+        close()
         triggerRef.current?.focus()
       }
     }

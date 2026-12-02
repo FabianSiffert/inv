@@ -29,13 +29,19 @@ interface Props {
 }
 
 const SearchProvider: React.FC<Props> = ({ children }) => {
-  const [input, setInput] = useState('')
+  const [input, setInputValue] = useState('')
   const [query, setDebouncedQuery] = useState('')
   const [isSearchOpen, setSearchOpen] = useState(false)
 
+  const setInput = useCallback((nextInput: string) => {
+    setInputValue(nextInput)
+    if (nextInput.trim() == '') {
+      setDebouncedQuery(nextInput)
+    }
+  }, [])
+
   useEffect(() => {
     if (input.trim() == '') {
-      setDebouncedQuery(input)
       return
     }
     const timeout = window.setTimeout(() => setDebouncedQuery(input), searchDelayMs)
@@ -43,7 +49,7 @@ const SearchProvider: React.FC<Props> = ({ children }) => {
   }, [input])
 
   const setQuery = useCallback((nextQuery: string) => {
-    setInput(nextQuery)
+    setInputValue(nextQuery)
     setDebouncedQuery(nextQuery)
   }, [])
 
@@ -56,7 +62,7 @@ const SearchProvider: React.FC<Props> = ({ children }) => {
 
   const contextValue = useMemo(
     () => ({ input, setInput, query, setQuery, isSearchOpen, openSearch, closeSearch }),
-    [input, query, setQuery, isSearchOpen, openSearch, closeSearch]
+    [input, setInput, query, setQuery, isSearchOpen, openSearch, closeSearch]
   )
 
   return <SearchContext.Provider value={contextValue}>{children}</SearchContext.Provider>

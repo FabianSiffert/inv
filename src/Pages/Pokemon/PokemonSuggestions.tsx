@@ -33,11 +33,13 @@ export default function PokemonSuggestions(props: PokemonSuggestionsProps) {
   const trimmedQuery = query.trim()
   const isActive = trimmedQuery.length >= minimumQueryLength && !/^#?\d+$/.test(trimmedQuery)
   const { data: searchIndex } = useSearchIndex(isActive)
-  const normalizedQuery = trimmedQuery.toLowerCase()
-  const cardCount = useMemo(
-    () => (isActive && !props.inline ? searchIndex?.filter((entry) => matchesSearchIndex(entry, normalizedQuery)).length : undefined),
-    [isActive, props.inline, searchIndex, normalizedQuery]
-  )
+  const cardCount = useMemo(() => {
+    if (!isActive || props.inline) {
+      return undefined
+    }
+    const normalizedQuery = trimmedQuery.toLowerCase()
+    return searchIndex?.filter((entry) => matchesSearchIndex(entry, normalizedQuery)).length
+  }, [isActive, props.inline, searchIndex, trimmedQuery])
 
   if (!isActive) {
     return null

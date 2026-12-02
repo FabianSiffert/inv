@@ -1,4 +1,4 @@
-import { RefObject, useEffect, useRef } from 'react'
+import { RefObject, useEffect, useEffectEvent } from 'react'
 
 const focusableSelector = [
   'a[href]',
@@ -22,10 +22,9 @@ export const useModalBehaviour = (
   onClose: () => void,
   arrowKeyHandlers?: ModalArrowKeyHandlers
 ) => {
-  const onCloseRef = useRef(onClose)
-  onCloseRef.current = onClose
-  const arrowKeyHandlersRef = useRef(arrowKeyHandlers)
-  arrowKeyHandlersRef.current = arrowKeyHandlers
+  const close = useEffectEvent(() => onClose())
+  const showPrevious = useEffectEvent(() => arrowKeyHandlers?.onPrevious?.())
+  const showNext = useEffectEvent(() => arrowKeyHandlers?.onNext?.())
 
   useEffect(() => {
     const previouslyFocused = document.activeElement as HTMLElement | null
@@ -37,15 +36,15 @@ export const useModalBehaviour = (
         return
       }
       if (event.key == 'Escape') {
-        onCloseRef.current()
+        close()
         return
       }
       if (event.key == 'ArrowLeft') {
-        arrowKeyHandlersRef.current?.onPrevious?.()
+        showPrevious()
         return
       }
       if (event.key == 'ArrowRight') {
-        arrowKeyHandlersRef.current?.onNext?.()
+        showNext()
         return
       }
       if (event.key != 'Tab') {
