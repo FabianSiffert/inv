@@ -116,3 +116,50 @@
   color: var(--secondary-color);
   max-width: 32rem;
 }
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    170deg,
+    color-mix(in srgb, var(--backdropFrom) var(--backdropFromAmount), transparent) 0%,
+    color-mix(in srgb, var(--backdropTo) var(--backdropToAmount), transparent) 100%
+  );
+}
+
+.backdropFavorites {
+  --backdropFrom: var(--elementYellow);
+  --backdropFromAmount: 40%;
+  --backdropTo: var(--elementLavender);
+  --backdropToAmount: 30%;
+}
+
+.backdropSets {
+  --backdropFrom: var(--elementYellow);
+  --backdropFromAmount: 40%;
+  --backdropTo: var(--elementLavender);
+  --backdropToAmount: 30%;
+}
+
+.backdropPokemon {
+  --backdropFrom: var(--elementPink);
+  --backdropFromAmount: 25%;
+  --backdropTo: var(--elementYellow);
+  --backdropToAmount: 25%;
+}
+
+.backdropArtists {
+  --backdropFrom: var(--elementLavender);
+  --backdropFromAmount: 30%;
+  --backdropTo: var(--elementPeach);
+  --backdropToAmount: 30%;
+}
+
+.backdropSearch {
+  --backdropFrom: var(--elementBlueVariant);
+  --backdropFromAmount: 20%;
+  --backdropTo: var(--elementLavender);
+  --backdropToAmount: 25%;
+}

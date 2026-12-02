@@ -94,6 +94,7 @@ export default function Search() {
 
   return (
     <div className={styles.page}>
+      <div className={`${styles.backdrop} ${styles.backdropSearch}`} aria-hidden='true' />
       {query == '' ? (
         <div className={styles.status}>
           <div className={styles.hint}>

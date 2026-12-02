@@ -16,6 +16,7 @@ import CardList from './CardList/CardList'
 import { formatSetReleaseDate } from '../../util/format/date'
 import CardListStatus from './CardListStatus'
 import PokemonSuggestions from '../Pokemon/PokemonSuggestions'
+import pageStyles from '../Page.module.scss'
 import styles from './Market.module.scss'
 import SetSelector from './Selector/SetSelector'
 
@@ -85,6 +86,7 @@ export default function Market() {
 
   return (
     <div className={styles.market}>
+      <div className={`${pageStyles.backdrop} ${pageStyles.backdropSets}`} aria-hidden='true' />
       <PokemonSuggestions excludedSetId={selectedSet?.id} hasLocalResults={(visibleCards?.length ?? 0) > 0} />
       <CardListStatus
         hasSelectedEra={currentlySelectedPokemonSeries != undefined}

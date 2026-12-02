@@ -15,6 +15,7 @@ import CardList from '../Market/CardList/CardList'
 import cardListStyles from '../Market/CardList/CardList.module.scss'
 import cardStyles from '../Market/CardList/Components/Card/Card.module.scss'
 import PokemonSuggestions from '../Pokemon/PokemonSuggestions'
+import pageStyles from '../Page.module.scss'
 import styles from './Inventory.module.scss'
 
 export default function Inventory() {
@@ -52,7 +53,7 @@ export default function Inventory() {
 
   return (
     <div className={styles.inventoryPage}>
-      <div className={styles.backdrop} aria-hidden='true' />
+      <div className={`${pageStyles.backdrop} ${pageStyles.backdropFavorites}`} aria-hidden='true' />
       <PokemonSuggestions hasLocalResults={favoriteEntries.length > 0} />
       <FavoritesStatus count={favorites.length} source={source} isLoading={isLoading} />
       {!isLoading && !isFetching && allFavoriteEntries.length > 0 && (

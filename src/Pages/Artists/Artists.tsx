@@ -52,6 +52,7 @@ export default function Artists() {
 
   return (
     <div className={styles.page}>
+      <div className={`${styles.backdrop} ${styles.backdropArtists}`} aria-hidden='true' />
       {slug == undefined ? (
         <ArtistOverview artists={artists} isFetching={isIndexFetching} error={indexError} />
       ) : (

@@ -77,6 +77,7 @@ export default function Pokemon() {
 
   return (
     <div className={styles.page}>
+      <div className={`${styles.backdrop} ${styles.backdropPokemon}`} aria-hidden='true' />
       {pokedexNumber == undefined ? (
         <GenerationOverview generation={selectedGeneration} pokemonIndex={pokemonIndex} isFetching={isIndexFetching} error={indexError} />
       ) : (
