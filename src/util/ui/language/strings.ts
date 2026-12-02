@@ -64,6 +64,7 @@ const en = {
 
   allCardsOf: (count: number, name: string) => `All ${count} ${name} cards`,
   pricedOf: (priced: number, total: number) => `${priced} of ${total} cards priced`,
+  pricedCount: (priced: number) => `${priced} priced`,
   convertedFromUsd: (count: number) => `${count} converted from USD`,
   usdConversionRate: (rate: string) => `Converted at 1 USD = ${rate}`,
   germanListings: 'German listings on Cardmarket',
@@ -148,7 +149,7 @@ const en = {
   released: 'Released',
   noPrice: 'No price',
 
-  favoritesValue: 'Favorites value',
+  favoritesValue: 'Value',
   noFavorites: 'No favorites yet',
   noFavoritesHint: 'Open a card and tap the star next to its name to keep it here.',
   signInHint: 'Sign in to keep favorites on every device.',
@@ -293,6 +294,7 @@ const de: Strings = {
 
   allCardsOf: (count: number, name: string) => `Alle ${count} ${name}-Karten`,
   pricedOf: (priced: number, total: number) => `${priced} von ${total} Karten mit Preis`,
+  pricedCount: (priced: number) => `${priced} mit Preis`,
   convertedFromUsd: (count: number) => `${count} aus USD umgerechnet`,
   usdConversionRate: (rate: string) => `Umgerechnet mit 1 USD = ${rate}`,
   germanListings: 'Deutsche Angebote auf Cardmarket',
@@ -377,7 +379,7 @@ const de: Strings = {
   released: 'Erschienen',
   noPrice: 'Kein Preis',
 
-  favoritesValue: 'Wert der Favoriten',
+  favoritesValue: 'Wert',
   noFavorites: 'Noch keine Favoriten',
   noFavoritesHint: 'Öffne eine Karte und tippe auf den Stern neben ihrem Namen, um sie hier zu sammeln.',
   signInHint: 'Melde dich an, um deine Favoriten auf jedem Gerät zu haben.',

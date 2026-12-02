@@ -10,9 +10,11 @@ interface CardsValueProps {
   entries: CardEntry[]
   label: string
   meta?: { label: string; value: string }
+  showPricedTotal?: boolean
+  className?: string
 }
 
-export default function CardsValue({ entries, label, meta }: CardsValueProps) {
+export default function CardsValue({ entries, label, meta, showPricedTotal = true, className }: CardsValueProps) {
   const t = useStrings()
   const eurPerUsd = useEurPerUsd()
   const { total, pricedCount, convertedCount } = useMemo(() => {
@@ -33,7 +35,7 @@ export default function CardsValue({ entries, label, meta }: CardsValueProps) {
   }
 
   return (
-    <div className={styles.value}>
+    <div className={className == undefined ? styles.value : `${styles.value} ${className}`}>
       {meta != undefined && (
         <span className={styles.meta}>
           <span className={styles.label}>{meta.label}</span>
@@ -42,7 +44,9 @@ export default function CardsValue({ entries, label, meta }: CardsValueProps) {
       )}
       <span className={styles.label}>{label}</span>
       <span className={styles.amount}>{formatPrice(total)}</span>
-      {pricedCount < entries.length && <span className={styles.coverage}>{t.pricedOf(pricedCount, entries.length)}</span>}
+      {pricedCount < entries.length && (
+        <span className={styles.coverage}>{showPricedTotal ? t.pricedOf(pricedCount, entries.length) : t.pricedCount(pricedCount)}</span>
+      )}
       {convertedCount > 0 && (
         <span className={styles.coverage} title={rate && t.usdConversionRate(rate)}>
           {t.convertedFromUsd(convertedCount)}

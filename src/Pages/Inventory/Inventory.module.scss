@@ -87,6 +87,10 @@
   gap: 0.5rem;
 }
 
+.inventoryPage .summaryValue {
+  padding-top: 0.75rem;
+}
+
 .skeletonTile {
   --tint: var(--elementEggshell);
   align-items: center;

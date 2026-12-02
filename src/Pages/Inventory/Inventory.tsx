@@ -41,8 +41,8 @@ export default function Inventory() {
   useDocumentTitle(useOpenCardName(allFavoriteEntries, openCardId), t.favorites)
 
   useEffect(() => {
-    setHeaderItem(<FavoritesStatus count={favorites.length} source={source} isLoading={isLoading} />)
-  }, [setHeaderItem, favorites.length, source, isLoading])
+    setHeaderItem(undefined)
+  }, [setHeaderItem])
 
   useEffect(() => {
     setBusy(isFetching)
@@ -54,7 +54,10 @@ export default function Inventory() {
     <div className={styles.inventoryPage}>
       <div className={styles.backdrop} aria-hidden='true' />
       <PokemonSuggestions hasLocalResults={favoriteEntries.length > 0} />
-      {!isLoading && !isFetching && allFavoriteEntries.length > 0 && <CardsValue entries={allFavoriteEntries} label={t.favoritesValue} />}
+      <FavoritesStatus count={favorites.length} source={source} isLoading={isLoading} />
+      {!isLoading && !isFetching && allFavoriteEntries.length > 0 && (
+        <CardsValue entries={allFavoriteEntries} label={t.favoritesValue} showPricedTotal={false} className={styles.summaryValue} />
+      )}
       {error && (
         <div className={styles.error} role='alert'>
           {t.favoritesErrors[error]}

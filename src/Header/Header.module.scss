@@ -44,6 +44,12 @@
   }
 }
 
+.middleItemEmpty {
+  @media (max-width: $smallScreen - 1px) {
+    display: none;
+  }
+}
+
 .busySlot {
   display: flex;
   align-items: center;

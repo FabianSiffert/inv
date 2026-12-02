@@ -14,7 +14,7 @@ export default function Header() {
         <div className={styles.title}>
           <Title />
         </div>
-        <div className={styles.middleItem}>
+        <div className={headerItem == undefined ? `${styles.middleItem} ${styles.middleItemEmpty}` : styles.middleItem}>
           {headerItem}
           <div className={styles.busySlot}>
             <LoadingSpinner isActive={isBusy} />
