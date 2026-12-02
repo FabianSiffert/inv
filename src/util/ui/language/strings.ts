@@ -10,6 +10,8 @@ export type UrgencyLabel = 'asap' | 'urgent' | 'normal' | 'later'
 
 export type ThemeLabel = 'system' | 'light' | 'dark'
 
+export type TileSizeLabel = 'small' | 'medium' | 'large'
+
 export type CardLanguageLabel = 'ja'
 
 const en = {
@@ -169,6 +171,13 @@ const en = {
     dark: 'Dark'
   } as Record<ThemeLabel, string>,
   switchTheme: (current: string, next: string) => `${current}, switch to “${next}”`,
+  currentTileSize: (size: string) => `Zoom: ${size}`,
+  tileSizes: {
+    small: 'Small',
+    medium: 'Medium',
+    large: 'Large'
+  } as Record<TileSizeLabel, string>,
+  switchTileSize: (current: string, next: string) => `${current}, switch to “${next}”`,
   toggleLanguage: 'German',
   signOut: 'Sign out',
   signingIn: 'Signing in',
@@ -400,6 +409,13 @@ const de: Strings = {
     dark: 'Dunkel'
   } as Record<ThemeLabel, string>,
   switchTheme: (current: string, next: string) => `${current}, zu „${next}“ wechseln`,
+  currentTileSize: (size: string) => `Zoom: ${size}`,
+  tileSizes: {
+    small: 'Klein',
+    medium: 'Mittel',
+    large: 'Groß'
+  } as Record<TileSizeLabel, string>,
+  switchTileSize: (current: string, next: string) => `${current}, zu „${next}“ wechseln`,
   toggleLanguage: 'Englisch',
   signOut: 'Abmelden',
   signingIn: 'Anmeldung läuft',

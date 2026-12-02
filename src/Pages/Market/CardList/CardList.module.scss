@@ -1,12 +1,27 @@
 @use 'globalDesignElements.module' as *;
 
 .cardList {
+  --tileMinWidth: 7.5rem;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(var(--tileMinWidth), 1fr));
   gap: 2rem 1.25rem;
   @media (min-width: $smallScreen) {
-    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    --tileMinWidth: 10rem;
     gap: 2.5rem 1.5rem;
+  }
+
+  :global(:root[data-tile-size='small']) & {
+    --tileMinWidth: 5.75rem;
+    @media (min-width: $smallScreen) {
+      --tileMinWidth: 7.5rem;
+    }
+  }
+
+  :global(:root[data-tile-size='large']) & {
+    --tileMinWidth: 10rem;
+    @media (min-width: $smallScreen) {
+      --tileMinWidth: 13rem;
+    }
   }
 }
 

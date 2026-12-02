@@ -23,6 +23,7 @@ import FavoritesProvider from './util/ui/favorites/FavoritesProvider'
 import LanguageProvider from './util/ui/language/LanguageProvider'
 import SearchProvider from './util/ui/search/SearchProvider'
 import ThemeProvider from './util/ui/theme/ThemeProvider'
+import TileSizeProvider from './util/ui/tileSize/TileSizeProvider'
 
 const cacheMaxAge = 1000 * 60 * 60 * 24 * 7
 const persistedCardListLimit = 8
@@ -145,17 +146,19 @@ root.render(
       onSuccess={() => queryClient.invalidateQueries({ queryKey: ['sets', 'snapshot'] })}
     >
       <ThemeProvider>
-        <LanguageProvider>
-          <SearchProvider>
-            <AuthProvider>
-              <AdminProvider>
-                <FavoritesProvider>
-                  <RouterProvider router={router} />
-                </FavoritesProvider>
-              </AdminProvider>
-            </AuthProvider>
-          </SearchProvider>
-        </LanguageProvider>
+        <TileSizeProvider>
+          <LanguageProvider>
+            <SearchProvider>
+              <AuthProvider>
+                <AdminProvider>
+                  <FavoritesProvider>
+                    <RouterProvider router={router} />
+                  </FavoritesProvider>
+                </AdminProvider>
+              </AuthProvider>
+            </SearchProvider>
+          </LanguageProvider>
+        </TileSizeProvider>
       </ThemeProvider>
     </PersistQueryClientProvider>
   </React.StrictMode>

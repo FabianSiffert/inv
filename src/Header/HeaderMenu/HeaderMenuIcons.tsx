@@ -1,3 +1,5 @@
+import { TileSize } from '../../util/ui/tileSize/TileSizeProvider'
+
 type PixelRow = [y: number, x: number, width: number, fill: string]
 
 const outline = '#1A1A1C'
@@ -140,6 +142,24 @@ export function SignOutIcon() {
     <svg viewBox='0 0 16 16' shapeRendering='crispEdges' aria-hidden='true' focusable='false'>
       {signOutRows.map(([y, x, width]) => (
         <rect key={`${y}-${x}`} x={x} y={y} width={width} height='1' fill='currentColor' />
+      ))}
+    </svg>
+  )
+}
+
+type TileRect = [x: number, y: number, size: number]
+
+const tileSizeRects: Record<TileSize, TileRect[]> = {
+  small: [1, 6, 11].flatMap((y) => [1, 6, 11].map((x): TileRect => [x, y, 4])),
+  medium: [1, 9].flatMap((y) => [1, 9].map((x): TileRect => [x, y, 6])),
+  large: [[1, 1, 14]]
+}
+
+export function TileSizeIcon({ size }: { size: TileSize }) {
+  return (
+    <svg viewBox='0 0 16 16' shapeRendering='crispEdges' aria-hidden='true' focusable='false'>
+      {tileSizeRects[size].map(([x, y, side]) => (
+        <rect key={`${x}-${y}`} x={x} y={y} width={side} height={side} fill='currentColor' />
       ))}
     </svg>
   )

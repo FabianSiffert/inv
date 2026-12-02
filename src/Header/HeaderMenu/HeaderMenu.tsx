@@ -3,15 +3,17 @@ import { AdminContext } from '../../util/admin/AdminProvider'
 import { AuthContext } from '../../util/auth/AuthProvider'
 import { LanguageContext, useStrings } from '../../util/ui/language/LanguageProvider'
 import { nextThemePreference, ThemeContext } from '../../util/ui/theme/ThemeProvider'
+import { nextTileSize, TileSizeContext } from '../../util/ui/tileSize/TileSizeProvider'
 import { PretzelIcon, TeacupIcon } from '../LanguageToggle/LanguageIcons'
 import { EspeonIcon, UmbreonIcon } from '../ThemeToggle/ThemeIcons'
-import { GoldenMasterBallIcon, MasterBallIcon, PokeBallIcon, SignOutIcon } from './HeaderMenuIcons'
+import { GoldenMasterBallIcon, MasterBallIcon, PokeBallIcon, SignOutIcon, TileSizeIcon } from './HeaderMenuIcons'
 import styles from './HeaderMenu.module.scss'
 
 export default function HeaderMenu() {
   const { status, user, error, signIn, signOut } = useContext(AuthContext)
   const { themePreference, darkTheme, cycleTheme } = useContext(ThemeContext)
   const { germanNames, toggleLanguage } = useContext(LanguageContext)
+  const { tileSize, cycleTileSize } = useContext(TileSizeContext)
   const { isAdmin } = useContext(AdminContext)
   const t = useStrings()
   const [isOpen, setOpen] = useState(false)
@@ -76,6 +78,13 @@ export default function HeaderMenu() {
             label={t.switchTheme(t.currentTheme(t.themes[themePreference]), t.themes[nextThemePreference(themePreference)])}
           >
             {t.currentTheme(t.themes[themePreference])}
+          </MenuRow>
+          <MenuRow
+            icon={<TileSizeIcon size={tileSize} />}
+            onClick={cycleTileSize}
+            label={t.switchTileSize(t.currentTileSize(t.tileSizes[tileSize]), t.tileSizes[nextTileSize(tileSize)])}
+          >
+            {t.currentTileSize(t.tileSizes[tileSize])}
           </MenuRow>
           <MenuRow icon={germanNames ? <TeacupIcon /> : <PretzelIcon />} onClick={() => choose(toggleLanguage)}>
             {t.toggleLanguage}
