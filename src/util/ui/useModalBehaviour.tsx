@@ -9,7 +9,7 @@ const focusableSelector = [
   '[tabindex]:not([tabindex="-1"])'
 ].join(',')
 
-const openModals: RefObject<HTMLElement>[] = []
+const openModals: RefObject<HTMLElement | null>[] = []
 let overflowBeforeModals = ''
 
 export interface ModalArrowKeyHandlers {
@@ -17,7 +17,11 @@ export interface ModalArrowKeyHandlers {
   onNext?: () => void
 }
 
-export const useModalBehaviour = (containerRef: RefObject<HTMLElement>, onClose: () => void, arrowKeyHandlers?: ModalArrowKeyHandlers) => {
+export const useModalBehaviour = (
+  containerRef: RefObject<HTMLElement | null>,
+  onClose: () => void,
+  arrowKeyHandlers?: ModalArrowKeyHandlers
+) => {
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
   const arrowKeyHandlersRef = useRef(arrowKeyHandlers)

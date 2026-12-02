@@ -3,8 +3,8 @@ import { RefObject, useEffect } from 'react'
 export const useDismissable = (
   isOpen: boolean,
   close: () => void,
-  wrapperRef: RefObject<HTMLElement>,
-  triggerRef: RefObject<HTMLElement>
+  wrapperRef: RefObject<HTMLElement | null>,
+  triggerRef: RefObject<HTMLElement | null>
 ) => {
   useEffect(() => {
     if (!isOpen) {
