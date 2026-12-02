@@ -9,6 +9,7 @@ import './index.scss'
 import ErrorPage from './Pages/404/404'
 import Artists from './Pages/Artists/Artists'
 import Home from './Pages/Home/Home'
+import StartRoute from './Pages/Home/StartRoute'
 import Inventory from './Pages/Inventory/Inventory'
 import Market from './Pages/Market/Market'
 import Pokemon from './Pages/Pokemon/Pokemon'
@@ -37,7 +38,7 @@ const router = createBrowserRouter(
       errorElement: <ErrorPage />,
       children: [
         {
-          element: <Market />,
+          element: <StartRoute />,
           index: true
         },
         {
