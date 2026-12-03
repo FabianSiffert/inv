@@ -2,9 +2,13 @@
 
 .cardList {
   --tileMinWidth: 7.5rem;
+  --tileColumns: 2;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(var(--tileMinWidth), 1fr));
   gap: 2rem 1.25rem;
+  @media (max-width: 599px) {
+    grid-template-columns: repeat(var(--tileColumns), minmax(0, 1fr));
+  }
   @media (min-width: $smallScreen) {
     --tileMinWidth: 10rem;
     gap: 2.5rem 1.5rem;
@@ -12,6 +16,7 @@
 
   :global(:root[data-tile-size='small']) & {
     --tileMinWidth: 5.75rem;
+    --tileColumns: 3;
     @media (min-width: $smallScreen) {
       --tileMinWidth: 7.5rem;
     }
@@ -19,6 +24,7 @@
 
   :global(:root[data-tile-size='large']) & {
     --tileMinWidth: 10rem;
+    --tileColumns: 1;
     @media (min-width: $smallScreen) {
       --tileMinWidth: 13rem;
     }
