@@ -3,6 +3,7 @@
 .title {
   @include typoDisplay;
   position: relative;
+  min-width: 0;
   font-size: 1.15rem;
 }
 
@@ -11,6 +12,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
+  max-width: 100%;
   padding: 0.3rem 0.8rem 0.3rem 0.5rem;
   border: none;
   font-family: inherit;
@@ -21,6 +23,7 @@
 }
 
 .modeIcon {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -42,6 +45,9 @@
 
 .modeLabel {
   min-width: 4.4em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .modeStar {
