@@ -2,7 +2,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { StarIcon } from '../../../Components/FavoriteButton/FavoriteButton'
 import HeaderMenu from '../../HeaderMenu/HeaderMenu'
 import SearchToggle from '../../SearchToggle/SearchToggle'
-import SortToggle from '../../SortToggle/SortToggle'
+import SortToggle, { isSortablePath } from '../../SortToggle/SortToggle'
 import { useStrings } from '../../../util/ui/language/LanguageProvider'
 import { useIsMobile } from '../../../util/ui/useIsMobile'
 import styles from './WebNavigation.module.scss'
@@ -59,11 +59,13 @@ export default function WebNavigation() {
               <StarIcon />
             </Link>
           </li>
-          <li key={'sortToggle'}>
-            <div className={styles.themeToggle}>
-              <SortToggle />
-            </div>
-          </li>
+          {isSortablePath(location.pathname) && (
+            <li key={'sortToggle'}>
+              <div className={styles.themeToggle}>
+                <SortToggle />
+              </div>
+            </li>
+          )}
           <li key={'headerMenu'}>
             <div className={styles.themeToggle}>
               <HeaderMenu />
