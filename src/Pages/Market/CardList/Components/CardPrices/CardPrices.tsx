@@ -44,6 +44,8 @@ function PriceCellContent({ cell, currency, emphasized }: { cell?: PriceCell; cu
 export function CardPrices(props: PokemonCardProp & { print?: string }) {
   const rows = cardPriceRows(props.card)
   const cardmarketUrl = props.card.cardmarket?.url
+  const cardmarketLink = cardmarketUrl == undefined ? cardmarketSearchLink(props.card) : englishNearMintUrl(cardmarketUrl)
+  const tcgplayerLink = props.card.tcgplayer?.url ?? tcgplayerSearchLink(props.card)
   const t = useStrings()
 
   return (
@@ -57,12 +59,16 @@ export function CardPrices(props: PokemonCardProp & { print?: string }) {
               <th scope='col' />
               <th scope='col'>
                 <span className={styles.priceColumn}>
-                  <span className={styles.priceColumnLabel}>Cardmarket</span>
+                  <ExternalLink href={cardmarketLink} className={styles.marketLink}>
+                    <span className={styles.marketLinkLabel}>Cardmarket</span>
+                  </ExternalLink>
                   <GermanListingsLink cardmarketUrl={cardmarketUrl} />
                 </span>
               </th>
               <th scope='col'>
-                <span className={styles.priceColumnLabel}>TCGplayer</span>
+                <ExternalLink href={tcgplayerLink} className={styles.marketLink}>
+                  <span className={styles.marketLinkLabel}>TCGplayer</span>
+                </ExternalLink>
               </th>
             </tr>
           </thead>
@@ -89,21 +95,10 @@ export function CardPrices(props: PokemonCardProp & { print?: string }) {
         </table>
       )}
       <div className={styles.priceFooter}>
-        <div className={styles.marketLinks}>
-          <ExternalLink
-            href={cardmarketUrl == undefined ? cardmarketSearchLink(props.card) : englishNearMintUrl(cardmarketUrl)}
-            className={styles.marketLink}
-          >
-            <span className={styles.marketLinkLabel}>Cardmarket</span>
-          </ExternalLink>
-          <ExternalLink href={props.card.tcgplayer?.url ?? tcgplayerSearchLink(props.card)} className={styles.marketLink}>
-            <span className={styles.marketLinkLabel}>TCGplayer</span>
-          </ExternalLink>
-          <ExternalLink href={priceChartingSearchLink(props.card)} className={styles.marketLink} title={t.priceChartingTitle}>
-            <span className={styles.marketLinkLabel}>PriceCharting</span>
-          </ExternalLink>
-        </div>
         <PriceUpdatedAt updatedAt={props.card.cardmarket?.updatedAt ?? props.card.tcgplayer?.updatedAt} />
+        <ExternalLink href={priceChartingSearchLink(props.card)} className={styles.marketLink} title={t.priceChartingTitle}>
+          <span className={styles.marketLinkLabel}>PriceCharting</span>
+        </ExternalLink>
       </div>
     </section>
   )

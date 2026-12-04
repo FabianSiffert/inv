@@ -73,10 +73,6 @@
   gap: 0.4rem;
 }
 
-.priceColumnLabel {
-  @include typoFieldValue;
-}
-
 .priceRowLabel {
   @include typoFieldLabel;
   display: flex;
@@ -127,12 +123,10 @@
   margin-top: auto;
   padding-top: 0.5rem;
   border-top: 1px solid var(--card-border-color);
-}
 
-.marketLinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+  > :last-child {
+    margin-left: auto;
+  }
 }
 
 .marketLink {
@@ -153,7 +147,6 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  margin-left: auto;
   font-size: 0.75rem;
   color: var(--secondary-color);
 }
