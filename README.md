@@ -190,3 +190,9 @@ everyone and writable only by admins. `src/util/admin/AdminProvider.tsx` exposes
 - Prices are whatever TCGdex reports and are not validated.
 - A card removed from the account can be offered again by the merge dialog on a device that still
   holds it as a guest favorite.
+
+## License
+
+Copyright 2026 Fabian Siffert
+
+Licensed under the Apache License 2.0. See [LICENSE](LICENSE).
