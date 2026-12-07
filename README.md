@@ -2,7 +2,8 @@
 
 A Pokémon TCG card browser. Pick an era, pick a set, get the cards with current market prices
 from [TCGdex](https://tcgdex.dev). Or browse by Pokémon, or by illustrator, and star cards to keep
-them in a favorites list that follows you across devices once you sign in.
+them in a favorites list that follows you across devices once you sign in. Favorites can be given a
+priority and shared as a read-only link, and shopping lists split one order between several people.
 
 Live at [inv.siffert.io](https://inv.siffert.io)
 
@@ -107,7 +108,22 @@ and its hot-reload WebSocket makes phones prompt for local network access.
   without a Cardmarket price shows its TCGplayer market price instead, in USD and tagged as such.
   Card details show a table with a row per printing and a column per marketplace, linking to each
   product page. Prices can be older than the snapshot; each card shows when its price was last
-  updated.
+  updated. Cardmarket links filter for English near-mint offers, with a second link to German
+  listings, and a PriceCharting search link sits below the table.
+- **Totals** add up the displayed prices of a list. Cards priced only in USD are converted to EUR at
+  `eurPerUsd` and counted in, and the total notes how many were converted.
+- **Sorting** offers price, number, name, rarity and release date, plus priority on favorites. The
+  choice is stored in `localStorage`, once for browsing and once for favorites, which default to
+  priority.
+- **Priorities**: a favorite can be marked as asap, urgent, normal or later from its tile or the card
+  details.
+- **Language**: the menu switches between English and German. It changes the interface and shows
+  German set and card names where the snapshot has them, and is stored in `localStorage`.
+- **Image overrides** replace a card image that TCGdex lacks or gets wrong. Admins set an image URL
+  per card from the card details; the URLs live in `config/cardOverrides`. `npm run fetch-data`
+  downloads them to `data/images/overrides/` and lists them in `data/overrides.json`, after which the
+  site serves its own copy. A card whose original image has started working again is flagged to
+  admins.
 - **Variants**: the snapshot keeps which printings a card has (holo, reverse, 1st edition) and, where
   TCGdex names it, the holo pattern. The search box matches them, so "cosmos" finds the cosmos holos
   of a set.
@@ -150,7 +166,7 @@ One document per user at `users/<uid>`, with a single field, `favorites`, a map 
 ```json
 {
   "favorites": {
-    "sv03-125": { "setId": "sv03", "addedAt": 1762436400000 },
+    "sv03-125": { "setId": "sv03", "addedAt": 1762436400000, "urgency": "asap" },
     "swsh4-25#Cracked Ice Holo": {
       "setId": "swsh4",
       "addedAt": 1762438000000,
@@ -162,7 +178,8 @@ One document per user at `users/<uid>`, with a single field, `favorites`, a map 
 ```
 
 `setId` tells the favorites page which card files to load, `addedAt` keeps the order. A favorite for
-one specific printing is keyed `cardId#print`.
+one specific printing is keyed `cardId#print`. `urgency` is the priority (`asap`, `urgent`, `normal`
+or `later`); a favorite without it counts as `normal`.
 
 - **Writes**: starring is a `setDoc` with `merge: true` on that one key, unstarring an `updateDoc`
   with `deleteField()`. There is no read-modify-write, so two devices never overwrite each other.
@@ -243,7 +260,8 @@ once; items written before it existed carry `bought: true/false` instead, which 
 nothing and removed on the next write to that item. An item may also carry `print` for one specific
 printing. The same card for the same person is one item whose
 `qty` grows; the same card for two people is two items. The list page folds those back into one
-row per card, with a line per person showing what they want and have bought.
+row per card, with a line per person showing what they want and have bought. Cards are added from
+the card details, where a picker chooses the list and one or more people at once.
 
 - **Writes**: every change is an `updateDoc` on the fields it touches (`items.<itemId>.qty` and so
   on) plus `updatedAt`. Renaming or removing a person rewrites the `person` of their items, or
@@ -286,8 +304,8 @@ through `ListView.tsx`, which has a read-only mode.
 
 A single admin role, granted by hand in the Firebase Console by creating `roles/<uid>` with
 `admin: true`. Nobody can write roles from the app. Documents under `config/` are readable by
-everyone and writable only by admins. `src/util/admin/AdminProvider.tsx` exposes `isAdmin` through
-`AdminContext`.
+everyone and writable only by admins; `config/cardOverrides` holds the image overrides.
+`src/util/admin/AdminProvider.tsx` exposes `isAdmin` through `AdminContext`.
 
 ## Known gaps
 
