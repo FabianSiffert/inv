@@ -223,6 +223,14 @@
 .thumb {
   flex: 0 0 auto;
   width: 2.75rem;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+  }
 
   img {
     @include cardImageStyle;
@@ -240,14 +248,29 @@
   min-width: 0;
 }
 
+.title {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+button.title {
+  cursor: pointer;
+
+  &:hover .name {
+    text-decoration: underline;
+  }
+}
+
 .name {
   @include typoFieldValue;
   color: var(--color);
-  text-decoration: none;
-
-  &:hover {
-    text-decoration: underline;
-  }
 }
 
 .price {

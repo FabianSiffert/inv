@@ -1,14 +1,17 @@
 import { useContext, useMemo } from 'react'
-import { Link } from 'react-router-dom'
 import InfoHint from '../../Components/InfoHint/InfoHint'
 import { useCardsOfSets, useEurPerUsd } from '../../util/api/pokemonTGC/hooks'
-import { PokemonCard } from '../../util/api/pokemonTGC/model/PokemonCard'
+import { CardEntry, PokemonCard } from '../../util/api/pokemonTGC/model/PokemonCard'
 import { DisplayPrice, printDisplayPrice } from '../../util/cardPrice'
 import { formatPrice, toEur } from '../../util/format/price'
 import { LanguageContext, localizedName, useStrings } from '../../util/ui/language/LanguageProvider'
 import { ListsContext } from '../../util/ui/lists/ListsProvider'
 import { ListItem, maxQuantity, ShoppingList } from '../../util/ui/lists/ShoppingList'
+import { noBaseParams, useCardNavigation } from '../../util/ui/cards/useCardNavigation'
 import { matchesSearch, SearchContext } from '../../util/ui/search/SearchProvider'
+import { useIsMobile } from '../../util/ui/useIsMobile'
+import { CardDetails, CardNavigationProps } from '../Market/CardList/Components/CardDetails/CardDetails'
+import { MobileCardDetails } from '../Market/CardList/Components/MobileCardDetails/MobileCardDetails'
 import styles from './Lists.module.scss'
 
 interface Row {
@@ -52,8 +55,6 @@ const summarize = (rows: Row[], eurPerUsd: number): Summary => {
 }
 
 const cardKey = (item: ListItem): string => (item.print == undefined ? item.cardId : `${item.cardId}#${item.print}`)
-
-const cardLink = (item: ListItem): string => `/market?${new URLSearchParams({ set: item.setId, card: cardKey(item) }).toString()}`
 
 const exportLine = (row: Row): string => {
   const card = row.card
@@ -136,6 +137,33 @@ export function ListView({ list, content, readOnly = false }: ListViewProps) {
   const t = useStrings()
   const { groups, visibleGroups, total, isFetching } = content
   const rate = formatPrice(eurPerUsd)
+  const isMobile = useIsMobile()
+  const { openCardId, openCard, stepToCard, closeCard } = useCardNavigation(noBaseParams)
+
+  const entries = useMemo(() => {
+    const byKey = new Map<string, CardEntry>()
+    for (const row of visibleGroups.flatMap((group) => group.rows)) {
+      const key = cardKey(row.item)
+      if (row.card != undefined && !byKey.has(key)) {
+        byKey.set(key, row.item.print == undefined ? { card: row.card } : { card: row.card, print: row.item.print })
+      }
+    }
+    return [...byKey.entries()]
+  }, [visibleGroups])
+
+  const openIndex = entries.findIndex(([key]) => key == openCardId)
+  const openEntry = entries[openIndex]?.[1]
+  const previousKey = entries[openIndex - 1]?.[0]
+  const nextKey = entries[openIndex + 1]?.[0]
+  const navigation: CardNavigationProps | undefined =
+    openIndex < 0
+      ? undefined
+      : {
+          position: openIndex + 1,
+          count: entries.length,
+          onPrevious: previousKey == undefined ? undefined : () => stepToCard(previousKey),
+          onNext: nextKey == undefined ? undefined : () => stepToCard(nextKey)
+        }
 
   return (
     <>
@@ -178,12 +206,25 @@ export function ListView({ list, content, readOnly = false }: ListViewProps) {
             </h2>
             <ul className={styles.rows}>
               {group.rows.map((row) => (
-                <ListRow key={row.item.id} listId={list.id} people={list.people} row={row} readOnly={readOnly} />
+                <ListRow
+                  key={row.item.id}
+                  listId={list.id}
+                  people={list.people}
+                  row={row}
+                  readOnly={readOnly}
+                  onOpen={() => openCard(cardKey(row.item))}
+                />
               ))}
             </ul>
           </section>
         ))
       )}
+      {openEntry != undefined &&
+        (isMobile ? (
+          <MobileCardDetails card={openEntry.card} print={openEntry.print} navigation={navigation} onClose={closeCard} />
+        ) : (
+          <CardDetails card={openEntry.card} print={openEntry.print} navigation={navigation} onClose={closeCard} />
+        ))}
     </>
   )
 }
@@ -193,9 +234,10 @@ interface ListRowProps {
   people: string[]
   row: Row
   readOnly: boolean
+  onOpen: () => void
 }
 
-function ListRow({ listId, people, row, readOnly }: ListRowProps) {
+function ListRow({ listId, people, row, readOnly, onOpen }: ListRowProps) {
   const { germanNames } = useContext(LanguageContext)
   const t = useStrings()
   const { item, card, price } = row
@@ -206,14 +248,20 @@ function ListRow({ listId, people, row, readOnly }: ListRowProps) {
 
   return (
     <li className={item.bought ? `${styles.row} ${styles.bought}` : styles.row}>
-      <Link className={styles.thumb} to={cardLink(item)} tabIndex={-1} aria-hidden='true'>
+      <button type='button' className={styles.thumb} tabIndex={-1} aria-hidden='true' disabled={card == undefined} onClick={onOpen}>
         {card?.images.small != undefined && <img src={card.images.small} alt='' loading='lazy' />}
-      </Link>
+      </button>
       <div className={styles.info}>
-        <Link className={styles.name} to={cardLink(item)}>
-          {name}
-        </Link>
-        {meta != undefined && <span className={styles.meta}>{meta}</span>}
+        {card == undefined ? (
+          <span className={styles.title}>
+            <span className={styles.name}>{name}</span>
+          </span>
+        ) : (
+          <button type='button' className={styles.title} onClick={onOpen}>
+            <span className={styles.name}>{name}</span>
+            {meta != undefined && <span className={styles.meta}>{meta}</span>}
+          </button>
+        )}
         {priceLabel != undefined &&
           (price?.url == undefined ? (
             <span className={styles.price}>{priceLabel}</span>
