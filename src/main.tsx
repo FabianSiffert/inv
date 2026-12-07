@@ -20,6 +20,7 @@ import { isFavoriteSetId } from './util/ui/favorites/favoriteSets'
 import AdminProvider from './util/admin/AdminProvider'
 import AuthProvider from './util/auth/AuthProvider'
 import FavoritesProvider from './util/ui/favorites/FavoritesProvider'
+import ShareProvider from './util/ui/favorites/ShareProvider'
 import LanguageProvider from './util/ui/language/LanguageProvider'
 import SearchProvider from './util/ui/search/SearchProvider'
 import ThemeProvider from './util/ui/theme/ThemeProvider'
@@ -152,7 +153,9 @@ root.render(
               <AuthProvider>
                 <AdminProvider>
                   <FavoritesProvider>
-                    <RouterProvider router={router} />
+                    <ShareProvider>
+                      <RouterProvider router={router} />
+                    </ShareProvider>
                   </FavoritesProvider>
                 </AdminProvider>
               </AuthProvider>

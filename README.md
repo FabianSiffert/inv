@@ -121,8 +121,9 @@ and its hot-reload WebSocket makes phones prompt for local network access.
 
 ## Accounts
 
-Sign-in is Google only, through Firebase Auth. It exists solely to sync favorites across devices.
-No profile data is stored; the account id is the only thing that reaches the database.
+Sign-in is Google only, through Firebase Auth. It exists to sync favorites across devices and to
+share them. No profile data is stored; the account id is the only thing that reaches the database,
+plus the name you type when you share your favorites.
 
 The Firebase web config lives in `.env` as `VITE_FIREBASE_*` keys. Those values are public by
 design; access is controlled by `firestore.rules`.
@@ -176,6 +177,34 @@ one specific printing is keyed `cardId#print`.
 Code: `src/util/ui/favorites/cloudFavorites.ts` holds the Firestore calls,
 `FavoritesProvider.tsx` next to it switches between local and cloud and runs the merge,
 `src/util/firebase/app.ts` initialises the SDK.
+
+### How sharing works
+
+A signed-in user can share their favorites as a read-only link, `/shared/<token>`. The token is the
+id of a document in `shares/`:
+
+```json
+{
+  "owner": "<uid>",
+  "name": "Name shown to viewers",
+  "favorites": { "sv03-125": { "setId": "sv03", "addedAt": 1762436400000 } },
+  "updatedAt": 1762436400000
+}
+```
+
+`favorites` is a copy of the user's map in the same shape. Viewers need no account.
+
+- **Sync**: while a share exists, the owner's client listens to it and rewrites `favorites`
+  whenever it differs from their own list, so the link stays current. Only `setId`, `addedAt`,
+  `cardId`, `print` and `urgency` are copied.
+- **Finding your share**: a query on `owner`, so the token is not stored in `users/<uid>`.
+- **Stopping**: deletes the document; the link then finds nothing. Sharing again creates a new token.
+- **Rules**: anyone may `get` a share by its token, but only the owner may `list` theirs, so tokens
+  cannot be enumerated. Only the owner may create, change or delete it, `owner` cannot change, and
+  the document holds exactly `owner`, `name` (1–40 characters), `favorites` (a map) and `updatedAt`.
+
+Code: `src/util/ui/favorites/cloudShares.ts` holds the Firestore calls, `ShareProvider.tsx` next to
+it keeps the share in sync.
 
 ### Admin
 

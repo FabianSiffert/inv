@@ -1,5 +1,6 @@
-import { useContext, useEffect, useMemo } from 'react'
+import { useContext, useEffect, useMemo, useState } from 'react'
 import CardsValue from '../../Components/CardsValue/CardsValue'
+import ShareFavoritesDialog from '../../Components/ShareFavoritesDialog/ShareFavoritesDialog'
 import { HeaderContext } from '../../Header/HeaderProvider'
 import SearchToggle from '../../Header/SearchToggle/SearchToggle'
 import { AuthContext } from '../../util/auth/AuthProvider'
@@ -8,6 +9,7 @@ import { useCardsOfSets } from '../../util/api/pokemonTGC/hooks'
 import { noBaseParams, useCardNavigation } from '../../util/ui/cards/useCardNavigation'
 import { useVisibleEntries } from '../../util/ui/cards/useVisibleCards'
 import { FavoritesContext, FavoritesSource } from '../../util/ui/favorites/FavoritesProvider'
+import { ShareContext } from '../../util/ui/favorites/ShareProvider'
 import { useStrings } from '../../util/ui/language/LanguageProvider'
 import { useDocumentTitle, useOpenCardName } from '../../util/ui/useDocumentTitle'
 import { useIsMobile } from '../../util/ui/useIsMobile'
@@ -22,6 +24,7 @@ export default function Inventory() {
   const { setHeaderItem, setBusy } = useContext(HeaderContext)
   const { favorites, source, isLoading, error } = useContext(FavoritesContext)
   const { status, signIn } = useContext(AuthContext)
+  const { error: shareError } = useContext(ShareContext)
   const isMobile = useIsMobile()
   const t = useStrings()
 
@@ -62,6 +65,11 @@ export default function Inventory() {
       {error && (
         <div className={styles.error} role='alert'>
           {t.favoritesErrors[error]}
+        </div>
+      )}
+      {shareError && (
+        <div className={styles.error} role='alert'>
+          {t.shareErrors[shareError]}
         </div>
       )}
       {isLoading ? null : favorites.length == 0 ? (
@@ -112,7 +120,39 @@ function FavoritesStatus(props: FavoritesStatusProps) {
     <div className={styles.headerStatus}>
       <span className={styles.pageCount}>{countLabel}</span>
       <span className={styles.syncTag}>{props.source == 'cloud' ? t.synced : t.onThisDevice}</span>
+      {!props.isLoading && <ShareChip count={props.count} />}
     </div>
+  )
+}
+
+function ShareChip({ count }: { count: number }) {
+  const { status, signIn } = useContext(AuthContext)
+  const { share, isLoading } = useContext(ShareContext)
+  const [isDialogOpen, setDialogOpen] = useState(false)
+  const t = useStrings()
+
+  if (status == 'signedOut') {
+    return count == 0 ? null : (
+      <button type='button' className={styles.shareChip} onClick={() => void signIn()}>
+        {t.signInToShare}
+      </button>
+    )
+  }
+  if (status == 'loading' || isLoading || (share == undefined && count == 0)) {
+    return null
+  }
+
+  return (
+    <>
+      <button
+        type='button'
+        className={share == undefined ? styles.shareChip : `${styles.shareChip} ${styles.shared}`}
+        onClick={() => setDialogOpen(true)}
+      >
+        {share == undefined ? t.share : t.shared}
+      </button>
+      {isDialogOpen && <ShareFavoritesDialog onDismiss={() => setDialogOpen(false)} />}
+    </>
   )
 }
 

@@ -42,22 +42,21 @@ const toStored = (favorite: Favorite): StoredFavorite => {
   return stored
 }
 
-const toFavorites = (stored: UserDocument['favorites']): Favorite[] =>
+export const toFavorites = (stored: Record<string, unknown> | undefined): Favorite[] =>
   sortByAddedAt(
     Object.entries(stored ?? {})
       .filter((entry): entry is [string, StoredFavorite] => isStoredFavorite(entry[1]))
       .map(([key, value]) => toFavorite(key, value))
   )
 
+export const toStoredFavorites = (favorites: Favorite[]): Record<string, StoredFavorite> =>
+  Object.fromEntries(favorites.map((favorite) => [favoriteKey(favorite), toStored(favorite)]))
+
 export const subscribeToFavorites = (uid: string, onChange: (favorites: Favorite[]) => void, onError: (error: unknown) => void) =>
   onSnapshot(userDocument(uid), (snapshot) => onChange(toFavorites((snapshot.data() as UserDocument | undefined)?.favorites)), onError)
 
 export const addFavorites = (uid: string, favorites: Favorite[]) =>
-  setDoc(
-    userDocument(uid),
-    { favorites: Object.fromEntries(favorites.map((favorite) => [favoriteKey(favorite), toStored(favorite)])) },
-    { merge: true }
-  )
+  setDoc(userDocument(uid), { favorites: toStoredFavorites(favorites) }, { merge: true })
 
 export const removeFavorite = (uid: string, key: string) => updateDoc(userDocument(uid), new FieldPath('favorites', key), deleteField())
 

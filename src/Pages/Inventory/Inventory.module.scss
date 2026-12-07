@@ -51,6 +51,20 @@
   font-size: 0.7rem;
 }
 
+.shareChip {
+  @include surfaceInteractive($surfaceRadiusSmall);
+  @include pastel(var(--elementBlue), 35%);
+  @include typoFieldValue;
+  padding: 0.2rem 0.6rem;
+  border: none;
+  font-size: 0.7rem;
+  color: var(--color);
+}
+
+.shareChip.shared {
+  @include pastel(var(--elementGreen), 45%);
+}
+
 .signIn {
   @include surfaceInteractive($surfaceRadiusSmall);
   @include pastel(var(--elementLavender), 60%);

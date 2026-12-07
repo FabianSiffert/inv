@@ -11,6 +11,8 @@ export const pokemonShareLink = (pokedexNumber: number) => `${window.location.or
 
 export const artistShareLink = (slug: string) => `${window.location.origin}${import.meta.env.BASE_URL}artists/${slug}`
 
+export const favoritesShareLink = (token: string) => `${window.location.origin}${import.meta.env.BASE_URL}shared/${token}`
+
 export const cardmarketSearchLink = (card: PokemonCard) =>
   `https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=${encodeURIComponent(card.name)}`
 

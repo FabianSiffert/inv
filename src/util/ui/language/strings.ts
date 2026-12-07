@@ -2,6 +2,8 @@ export type AuthError = 'offline' | 'popupBlocked' | 'signInFailed' | 'loadFaile
 
 export type FavoritesError = 'loadFailed' | 'mergeFailed' | 'saveFailed'
 
+export type ShareError = 'loadFailed' | 'saveFailed'
+
 export type ReleaseAge = 'under6Months' | 'sixTo12Months' | 'oneTo2Years' | 'twoTo5Years' | 'fiveTo10Years' | 'tenYearsAndOlder'
 
 export type SortModeLabel = 'price' | 'number' | 'name' | 'rarity' | 'release' | 'urgency'
@@ -160,6 +162,20 @@ const en = {
   loadingFavorites: 'Loading favorites',
   synced: 'synced',
   onThisDevice: 'on this device',
+  share: 'Share',
+  shared: 'Shared',
+  signInToShare: 'Sign in to share',
+  shareFavoritesTitle: 'Share your favorites',
+  sharedFavoritesTitle: 'Your favorites are shared',
+  shareFavoritesBody:
+    'Anyone with the link can see your favorites and their priorities, but cannot change them. The list stays up to date as you change it.',
+  shareName: 'Name shown to viewers',
+  shareNamePlaceholder: 'Your name',
+  shareLink: 'Link',
+  copyShareLink: 'Copy link to your favorites',
+  createShareLink: 'Create link',
+  stopSharing: 'Stop sharing',
+  stopSharingBody: 'The link stops working. Sharing again creates a new link.',
 
   menu: 'Menu',
   menuSignedInAs: (account: string) => `Menu, signed in as ${account}`,
@@ -203,6 +219,11 @@ const en = {
     mergeFailed: 'Could not move favorites online. They are still saved on this device.',
     saveFailed: 'Could not save favorite.'
   } as Record<FavoritesError, string>,
+
+  shareErrors: {
+    loadFailed: 'Could not load the sharing status.',
+    saveFailed: 'Could not save the shared list. Try again.'
+  } as Record<ShareError, string>,
 
   sets: 'Sets',
   artists: 'Artists',
@@ -398,6 +419,20 @@ const de: Strings = {
   loadingFavorites: 'Favoriten werden geladen',
   synced: 'synchronisiert',
   onThisDevice: 'auf diesem Gerät',
+  share: 'Teilen',
+  shared: 'Geteilt',
+  signInToShare: 'Zum Teilen anmelden',
+  shareFavoritesTitle: 'Favoriten teilen',
+  sharedFavoritesTitle: 'Deine Favoriten sind geteilt',
+  shareFavoritesBody:
+    'Alle mit dem Link sehen deine Favoriten und ihre Priorität, können aber nichts ändern. Die Liste bleibt aktuell, wenn du sie änderst.',
+  shareName: 'Angezeigter Name',
+  shareNamePlaceholder: 'Dein Name',
+  shareLink: 'Link',
+  copyShareLink: 'Link zu deinen Favoriten kopieren',
+  createShareLink: 'Link erstellen',
+  stopSharing: 'Nicht mehr teilen',
+  stopSharingBody: 'Der Link funktioniert dann nicht mehr. Teilst du erneut, entsteht ein neuer Link.',
 
   menu: 'Menü',
   menuSignedInAs: (account: string) => `Menü, angemeldet als ${account}`,
@@ -440,6 +475,11 @@ const de: Strings = {
     loadFailed: 'Favoriten konnten nicht geladen werden.',
     mergeFailed: 'Favoriten konnten nicht online gespeichert werden. Sie sind weiterhin auf diesem Gerät gespeichert.',
     saveFailed: 'Favorit konnte nicht gespeichert werden.'
+  },
+
+  shareErrors: {
+    loadFailed: 'Der Teilen-Status konnte nicht geladen werden.',
+    saveFailed: 'Die geteilte Liste konnte nicht gespeichert werden. Versuch es noch einmal.'
   },
 
   sets: 'Sets',

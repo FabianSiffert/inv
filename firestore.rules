@@ -10,6 +10,17 @@ service cloud.firestore {
       return data.keys().hasOnly(['favorites']) && data.favorites is map;
     }
 
+    function isShareDocument(data) {
+      return data.keys().hasOnly(['owner', 'name', 'favorites', 'updatedAt'])
+        && data.keys().hasAll(['owner', 'name', 'favorites', 'updatedAt'])
+        && data.owner is string
+        && data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 40
+        && data.favorites is map
+        && data.updatedAt is int;
+    }
+
     function isAdmin() {
       return request.auth != null
         && exists(/databases/$(database)/documents/roles/$(request.auth.uid))
@@ -19,6 +30,16 @@ service cloud.firestore {
     match /users/{uid} {
       allow read, delete: if isOwner(uid);
       allow create, update: if isOwner(uid) && isUserDocument(request.resource.data);
+    }
+
+    match /shares/{token} {
+      allow get: if true;
+      allow list: if request.auth != null && resource.data.owner == request.auth.uid;
+      allow create: if isShareDocument(request.resource.data) && isOwner(request.resource.data.owner);
+      allow update: if isOwner(resource.data.owner)
+        && isShareDocument(request.resource.data)
+        && request.resource.data.owner == resource.data.owner;
+      allow delete: if isOwner(resource.data.owner);
     }
 
     match /roles/{uid} {
