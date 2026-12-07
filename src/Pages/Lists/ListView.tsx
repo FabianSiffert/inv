@@ -11,6 +11,7 @@ import { ListsContext } from '../../util/ui/lists/ListsProvider'
 import { ListItem, ShoppingList } from '../../util/ui/lists/ShoppingList'
 import { matchesSearch, SearchContext } from '../../util/ui/search/SearchProvider'
 import { useIsMobile } from '../../util/ui/useIsMobile'
+import { tintClassNameOfType } from '../Market/CardList/Components/Card/Card'
 import { CardDetails, CardNavigationProps } from '../Market/CardList/Components/CardDetails/CardDetails'
 import { CardImage } from '../Market/CardList/Components/CardImage/CardImage'
 import { MobileCardDetails } from '../Market/CardList/Components/MobileCardDetails/MobileCardDetails'
@@ -336,7 +337,14 @@ function CardRowView({ list, row, colorOf, readOnly, onOpen }: CardRowViewProps)
 
   return (
     <li className={isDone ? `${styles.row} ${styles.bought}` : styles.row}>
-      <button type='button' className={styles.thumb} tabIndex={-1} aria-hidden='true' disabled={card == undefined} onClick={onOpen}>
+      <button
+        type='button'
+        className={card == undefined ? styles.thumb : `${styles.thumb} ${styles.thumbFramed} ${tintClassNameOfType(card.types?.[0])}`}
+        tabIndex={-1}
+        aria-hidden='true'
+        disabled={card == undefined}
+        onClick={onOpen}
+      >
         {card != undefined && (
           <CardImage sources={[imageOverride, card.images.small]} alt='' pokedexNumber={card.nationalPokedexNumbers?.[0]} lazy />
         )}

@@ -315,6 +315,13 @@
     cursor: default;
   }
 
+  &.thumbFramed {
+    @include pastel(var(--tint), 60%);
+    box-sizing: border-box;
+    padding: 0.2rem;
+    border-radius: 0.45rem;
+  }
+
   > img {
     @include cardImageStyle;
     display: block;
