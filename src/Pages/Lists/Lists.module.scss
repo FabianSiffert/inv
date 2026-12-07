@@ -303,11 +303,16 @@
     cursor: default;
   }
 
-  img {
+  > img {
     @include cardImageStyle;
     display: block;
     width: 100%;
     height: auto;
+  }
+
+  > span {
+    padding: 0.25rem;
+    aspect-ratio: 63 / 88;
   }
 }
 

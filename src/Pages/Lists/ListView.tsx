@@ -4,6 +4,7 @@ import { useCardsOfSets, useEurPerUsd } from '../../util/api/pokemonTGC/hooks'
 import { CardEntry, PokemonCard } from '../../util/api/pokemonTGC/model/PokemonCard'
 import { DisplayPrice, printDisplayPrice } from '../../util/cardPrice'
 import { formatPrice, toEur } from '../../util/format/price'
+import { useImageOverride } from '../../util/overrides/cardOverrides'
 import { noBaseParams, useCardNavigation } from '../../util/ui/cards/useCardNavigation'
 import { LanguageContext, localizedName, useStrings } from '../../util/ui/language/LanguageProvider'
 import { ListsContext } from '../../util/ui/lists/ListsProvider'
@@ -11,6 +12,7 @@ import { ListItem, ShoppingList } from '../../util/ui/lists/ShoppingList'
 import { matchesSearch, SearchContext } from '../../util/ui/search/SearchProvider'
 import { useIsMobile } from '../../util/ui/useIsMobile'
 import { CardDetails, CardNavigationProps } from '../Market/CardList/Components/CardDetails/CardDetails'
+import { CardImage } from '../Market/CardList/Components/CardImage/CardImage'
 import { MobileCardDetails } from '../Market/CardList/Components/MobileCardDetails/MobileCardDetails'
 import styles from './Lists.module.scss'
 import { AddPersonButtons, PersonAvatar, personColorAt, PersonLine } from './PersonLine'
@@ -331,6 +333,7 @@ function CardRowView({ list, row, colorOf, readOnly, onOpen }: CardRowViewProps)
   const { germanNames } = useContext(LanguageContext)
   const t = useStrings()
   const [isConfirmingRemove, setConfirmingRemove] = useState(false)
+  const imageOverride = useImageOverride(row.cardId)?.source
   const { card, price } = row
   const isDone = isRowDone(row)
   const name = card == undefined ? row.cardId : localizedName(card, germanNames)
@@ -350,7 +353,9 @@ function CardRowView({ list, row, colorOf, readOnly, onOpen }: CardRowViewProps)
   return (
     <li className={isDone ? `${styles.row} ${styles.bought}` : styles.row}>
       <button type='button' className={styles.thumb} tabIndex={-1} aria-hidden='true' disabled={card == undefined} onClick={onOpen}>
-        {card?.images.small != undefined && <img src={card.images.small} alt='' loading='lazy' />}
+        {card != undefined && (
+          <CardImage sources={[imageOverride, card.images.small]} alt='' pokedexNumber={card.nationalPokedexNumbers?.[0]} lazy />
+        )}
       </button>
       <div className={styles.info}>
         {card == undefined ? (
