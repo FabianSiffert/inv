@@ -121,8 +121,8 @@ and its hot-reload WebSocket makes phones prompt for local network access.
 
 ## Accounts
 
-Sign-in is Google only, through Firebase Auth. It exists to sync favorites across devices and to
-share them. No profile data is stored; the account id is the only thing that reaches the database,
+Sign-in is Google only, through Firebase Auth. It exists to sync favorites across devices, to
+share them, and to keep shopping lists. No profile data is stored; the account id is the only thing that reaches the database,
 plus the name you type when you share your favorites.
 
 The Firebase web config lives in `.env` as `VITE_FIREBASE_*` keys. Those values are public by
@@ -211,6 +211,46 @@ Code: `src/util/ui/favorites/cloudShares.ts` holds the Firestore calls, `SharePr
 it keeps the share in sync, `src/Pages/Shared/Shared.tsx` is the viewer page and provides
 `SharedListContext`, which card tiles, the card list and the priority panel read the owner's
 priorities from.
+
+### How lists are stored
+
+Shopping lists are for one order that is split between several people, for example a Cardmarket
+order shared with a friend to save shipping. They are separate from favorites and need an account.
+Each list is a document at `users/<uid>/lists/<listId>`:
+
+```json
+{
+  "name": "Order with Alex",
+  "people": ["Me", "Alex"],
+  "items": {
+    "<itemId>": {
+      "cardId": "sv03-125",
+      "setId": "sv03",
+      "qty": 2,
+      "person": "Alex",
+      "bought": false,
+      "addedAt": 1762436400000
+    }
+  },
+  "createdAt": 1762436400000,
+  "updatedAt": 1762436400000
+}
+```
+
+`people` are plain names the order is split between; no account is needed for them. An item may
+also carry `print` for one specific printing. The same card for the same person is one item whose
+`qty` grows; the same card for two people is two items.
+
+- **Writes**: every change is an `updateDoc` on the fields it touches (`items.<itemId>.qty` and so
+  on) plus `updatedAt`. Renaming or removing a person rewrites the `person` of their items, or
+  deletes them, in the same update.
+- **Reads**: one `onSnapshot` listener on the `lists` collection while signed in.
+- **Rules**: only the owner may read or write their lists. A list holds exactly `name`
+  (1–40 characters), `people` (a list of at most 10), `items` (a map of at most 500), `createdAt`
+  and `updatedAt`. Item fields are not checked by the rules.
+
+Code: `src/util/ui/lists/cloudLists.ts` holds the Firestore calls, `ListsProvider.tsx` next to it
+exposes the lists and their actions.
 
 ### Admin
 

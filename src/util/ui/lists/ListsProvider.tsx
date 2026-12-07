@@ -1,0 +1,236 @@
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { PokemonCard } from '../../api/pokemonTGC/model/PokemonCard'
+import { AuthContext } from '../../auth/AuthProvider'
+import { ListsError } from '../language/strings'
+import { clampQuantity, ShoppingList } from './ShoppingList'
+import type { NewListItem } from './cloudLists'
+
+interface ContextProps {
+  lists: ShoppingList[]
+  isLoading: boolean
+  error?: ListsError
+  createList: (name: string, people: string[]) => Promise<string | undefined>
+  renameList: (listId: string, name: string) => void
+  deleteList: (listId: string) => void
+  addPerson: (listId: string, person: string) => void
+  renamePerson: (listId: string, from: string, to: string) => void
+  removePerson: (listId: string, person: string) => void
+  addCard: (listId: string, card: PokemonCard, print: string | undefined, person: string, qty: number) => void
+  setQuantity: (listId: string, itemId: string, qty: number) => void
+  setBought: (listId: string, itemId: string, bought: boolean) => void
+  setPerson: (listId: string, itemId: string, person: string) => void
+  removeItem: (listId: string, itemId: string) => void
+}
+
+export const ListsContext = createContext<ContextProps>({
+  lists: [],
+  isLoading: false,
+  createList: async () => undefined,
+  renameList: () => {},
+  deleteList: () => {},
+  addPerson: () => {},
+  renamePerson: () => {},
+  removePerson: () => {},
+  addCard: () => {},
+  setQuantity: () => {},
+  setBought: () => {},
+  setPerson: () => {},
+  removeItem: () => {}
+})
+
+interface Props {
+  children?: React.ReactNode
+}
+
+type CloudLists = typeof import('./cloudLists')
+
+const noLists: ShoppingList[] = []
+
+const ListsProvider: React.FC<Props> = ({ children }) => {
+  const { status, user } = useContext(AuthContext)
+  const uid = status == 'signedIn' ? user?.uid : undefined
+
+  const [cloudLists, setCloudLists] = useState<ShoppingList[] | undefined>(undefined)
+  const [error, setError] = useState<ListsError | undefined>(undefined)
+  const cloudModule = useRef<Promise<CloudLists> | undefined>(undefined)
+  const [listsUid, setListsUid] = useState(uid)
+  if (listsUid != uid) {
+    setListsUid(uid)
+    setCloudLists(undefined)
+    setError(undefined)
+  }
+
+  const loadCloud = useCallback((): Promise<CloudLists> => {
+    if (cloudModule.current == undefined) {
+      cloudModule.current = import('./cloudLists')
+    }
+    return cloudModule.current
+  }, [])
+
+  useEffect(() => {
+    if (uid == undefined) {
+      return
+    }
+    let cancelled = false
+    let unsubscribe: (() => void) | undefined
+    loadCloud()
+      .then((module) => {
+        if (cancelled) {
+          return
+        }
+        unsubscribe = module.subscribeToLists(uid, setCloudLists, () => setError('loadFailed'))
+      })
+      .catch(() => setError('loadFailed'))
+    return () => {
+      cancelled = true
+      unsubscribe?.()
+    }
+  }, [uid, loadCloud])
+
+  const lists = uid == undefined ? noLists : (cloudLists ?? noLists)
+  const isLoading = status == 'loading' || (uid != undefined && cloudLists == undefined && error == undefined)
+
+  const run = useCallback(
+    (action: (module: CloudLists, uid: string) => Promise<unknown>) => {
+      if (uid == undefined) {
+        return
+      }
+      loadCloud()
+        .then((module) => action(module, uid))
+        .catch(() => setError('saveFailed'))
+    },
+    [uid, loadCloud]
+  )
+
+  const runOnList = useCallback(
+    (listId: string, action: (module: CloudLists, uid: string, list: ShoppingList) => Promise<unknown>) => {
+      const list = lists.find((entry) => entry.id == listId)
+      if (list == undefined) {
+        return
+      }
+      run((module, owner) => action(module, owner, list))
+    },
+    [lists, run]
+  )
+
+  const createList = useCallback(
+    async (name: string, people: string[]): Promise<string | undefined> => {
+      if (uid == undefined) {
+        return undefined
+      }
+      try {
+        const module = await loadCloud()
+        const listId = module.newListId(uid)
+        module.createList(uid, listId, name, people).catch(() => setError('saveFailed'))
+        return listId
+      } catch {
+        setError('saveFailed')
+        return undefined
+      }
+    },
+    [uid, loadCloud]
+  )
+
+  const renameList = useCallback((listId: string, name: string) => run((module, owner) => module.renameList(owner, listId, name)), [run])
+
+  const deleteList = useCallback((listId: string) => run((module, owner) => module.deleteList(owner, listId)), [run])
+
+  const addPerson = useCallback(
+    (listId: string, person: string) =>
+      runOnList(listId, (module, owner, list) =>
+        list.people.includes(person) ? Promise.resolve() : module.addPerson(owner, list, person)
+      ),
+    [runOnList]
+  )
+
+  const renamePerson = useCallback(
+    (listId: string, from: string, to: string) =>
+      runOnList(listId, (module, owner, list) =>
+        from == to || list.people.includes(to) ? Promise.resolve() : module.renamePerson(owner, list, from, to)
+      ),
+    [runOnList]
+  )
+
+  const removePerson = useCallback(
+    (listId: string, person: string) => runOnList(listId, (module, owner, list) => module.removePerson(owner, list, person)),
+    [runOnList]
+  )
+
+  const addCard = useCallback(
+    (listId: string, card: PokemonCard, print: string | undefined, person: string, qty: number) => {
+      const item: NewListItem = {
+        cardId: card.id,
+        setId: card.set.id,
+        qty: clampQuantity(qty),
+        person,
+        bought: false,
+        addedAt: Date.now()
+      }
+      if (print != undefined) {
+        item.print = print
+      }
+      runOnList(listId, (module, owner, list) => module.addItem(owner, list, item))
+    },
+    [runOnList]
+  )
+
+  const setQuantity = useCallback(
+    (listId: string, itemId: string, qty: number) => run((module, owner) => module.setItemQuantity(owner, listId, itemId, qty)),
+    [run]
+  )
+
+  const setBought = useCallback(
+    (listId: string, itemId: string, bought: boolean) => run((module, owner) => module.setItemBought(owner, listId, itemId, bought)),
+    [run]
+  )
+
+  const setPerson = useCallback(
+    (listId: string, itemId: string, person: string) =>
+      runOnList(listId, (module, owner, list) => module.setItemPerson(owner, list, itemId, person)),
+    [runOnList]
+  )
+
+  const removeItem = useCallback(
+    (listId: string, itemId: string) => run((module, owner) => module.removeItem(owner, listId, itemId)),
+    [run]
+  )
+
+  const contextValue = useMemo(
+    () => ({
+      lists,
+      isLoading,
+      error,
+      createList,
+      renameList,
+      deleteList,
+      addPerson,
+      renamePerson,
+      removePerson,
+      addCard,
+      setQuantity,
+      setBought,
+      setPerson,
+      removeItem
+    }),
+    [
+      lists,
+      isLoading,
+      error,
+      createList,
+      renameList,
+      deleteList,
+      addPerson,
+      renamePerson,
+      removePerson,
+      addCard,
+      setQuantity,
+      setBought,
+      setPerson,
+      removeItem
+    ]
+  )
+
+  return <ListsContext.Provider value={contextValue}>{children}</ListsContext.Provider>
+}
+
+export default ListsProvider

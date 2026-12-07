@@ -10,6 +10,20 @@ service cloud.firestore {
       return data.keys().hasOnly(['favorites']) && data.favorites is map;
     }
 
+    function isListDocument(data) {
+      return data.keys().hasOnly(['name', 'people', 'items', 'createdAt', 'updatedAt'])
+        && data.keys().hasAll(['name', 'people', 'items', 'createdAt', 'updatedAt'])
+        && data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 40
+        && data.people is list
+        && data.people.size() <= 10
+        && data.items is map
+        && data.items.size() <= 500
+        && data.createdAt is int
+        && data.updatedAt is int;
+    }
+
     function isShareDocument(data) {
       return data.keys().hasOnly(['owner', 'name', 'favorites', 'updatedAt'])
         && data.keys().hasAll(['owner', 'name', 'favorites', 'updatedAt'])
@@ -30,6 +44,11 @@ service cloud.firestore {
     match /users/{uid} {
       allow read, delete: if isOwner(uid);
       allow create, update: if isOwner(uid) && isUserDocument(request.resource.data);
+
+      match /lists/{listId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isListDocument(request.resource.data);
+      }
     }
 
     match /shares/{token} {

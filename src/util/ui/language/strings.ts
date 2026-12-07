@@ -4,6 +4,8 @@ export type FavoritesError = 'loadFailed' | 'mergeFailed' | 'saveFailed'
 
 export type ShareError = 'loadFailed' | 'saveFailed'
 
+export type ListsError = 'loadFailed' | 'saveFailed'
+
 export type ReleaseAge = 'under6Months' | 'sixTo12Months' | 'oneTo2Years' | 'twoTo5Years' | 'fiveTo10Years' | 'tenYearsAndOlder'
 
 export type SortModeLabel = 'price' | 'number' | 'name' | 'rarity' | 'release' | 'urgency'
