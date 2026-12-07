@@ -13,8 +13,9 @@ import { useIsMobile } from '../../util/ui/useIsMobile'
 import { CardDetails, CardNavigationProps } from '../Market/CardList/Components/CardDetails/CardDetails'
 import { MobileCardDetails } from '../Market/CardList/Components/MobileCardDetails/MobileCardDetails'
 import styles from './Lists.module.scss'
-import { AddPersonChip, PersonAvatar, personColorAt, PersonChip } from './PersonChip'
+import { AddPersonButtons, PersonAvatar, personColorAt, PersonLine } from './PersonLine'
 import { CheckGlyph, ProgressRing } from './ProgressRing'
+import RemoveCardDialog from './RemoveCardDialog'
 
 interface CardRow {
   key: string
@@ -329,6 +330,7 @@ function CardRowView({ list, row, colorOf, readOnly, onOpen }: CardRowViewProps)
   const { setCardBought, removeCard } = useContext(ListsContext)
   const { germanNames } = useContext(LanguageContext)
   const t = useStrings()
+  const [isConfirmingRemove, setConfirmingRemove] = useState(false)
   const { card, price } = row
   const isDone = isRowDone(row)
   const name = card == undefined ? row.cardId : localizedName(card, germanNames)
@@ -369,14 +371,22 @@ function CardRowView({ list, row, colorOf, readOnly, onOpen }: CardRowViewProps)
               {perCopy}
             </a>
           ))}
-        <div className={styles.chips}>
-          {row.items.map((item) => (
-            <PersonChip key={item.id} listId={list.id} item={item} color={colorOf(item.person)} readOnly={readOnly} />
-          ))}
-          {!readOnly && card != undefined && missingPeople.length > 0 && (
-            <AddPersonChip listId={list.id} card={card} print={row.print} people={missingPeople} />
-          )}
-        </div>
+      </div>
+      <div className={styles.lines}>
+        {row.items.map((item) => (
+          <PersonLine
+            key={item.id}
+            listId={list.id}
+            item={item}
+            color={colorOf(item.person)}
+            readOnly={readOnly}
+            isLastPerson={row.items.length == 1}
+            onRemoveCard={() => setConfirmingRemove(true)}
+          />
+        ))}
+        {!readOnly && card != undefined && missingPeople.length > 0 && (
+          <AddPersonButtons listId={list.id} card={card} print={row.print} people={missingPeople} />
+        )}
       </div>
       <div className={styles.aside}>
         <span className={styles.amount}>
@@ -404,12 +414,23 @@ function CardRowView({ list, row, colorOf, readOnly, onOpen }: CardRowViewProps)
             type='button'
             className={styles.removeButton}
             aria-label={t.removeFromList(name)}
-            onClick={() => removeCard(list.id, row.cardId, row.print)}
+            onClick={() => setConfirmingRemove(true)}
           >
             ×
           </button>
         )}
       </div>
+      {isConfirmingRemove && (
+        <RemoveCardDialog
+          cardName={name}
+          people={row.items.map((item) => item.person)}
+          onDismiss={() => setConfirmingRemove(false)}
+          onConfirm={() => {
+            setConfirmingRemove(false)
+            removeCard(list.id, row.cardId, row.print)
+          }}
+        />
+      )}
     </li>
   )
 }
