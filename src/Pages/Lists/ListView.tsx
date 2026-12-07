@@ -259,10 +259,14 @@ function ListSummary({ content }: { content: ListContent }) {
               >
                 <PersonAvatar name={entry.person} color={entry.color} large />
                 <span className={styles.personInfo}>
-                  <span className={styles.personName}>{entry.person}</span>
-                  <span className={styles.summaryMeta}>{t.boughtOf(entry.boughtCount, entry.count)}</span>
+                  <span className={styles.personHead}>
+                    <span className={styles.personName}>{entry.person}</span>
+                    {hasPrices && <span className={styles.personAmount}>{formatPrice(entry.total)}</span>}
+                  </span>
+                  <span className={styles.summaryMeta}>
+                    {entry.count == 0 ? t.cardCount(0) : t.boughtOf(entry.boughtCount, entry.count)}
+                  </span>
                 </span>
-                {hasPrices && <span className={styles.personAmount}>{formatPrice(entry.total)}</span>}
               </button>
             )
           })}

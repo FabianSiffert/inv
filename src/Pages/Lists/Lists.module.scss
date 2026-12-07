@@ -199,6 +199,17 @@
   flex-direction: column;
   gap: 0.1rem;
   min-width: 0;
+
+  .summaryMeta {
+    font-size: 0.65rem;
+  }
+}
+
+.personHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
 }
 
 .personName {
@@ -208,6 +219,7 @@
 
 .personAmount {
   @include typoFieldValue;
+  flex-shrink: 0;
   font-variant-numeric: tabular-nums;
 }
 
