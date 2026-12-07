@@ -22,6 +22,12 @@ export interface ShoppingList {
   items: ListItem[]
   createdAt: number
   updatedAt: number
+  shareToken?: string
+}
+
+export interface SharedShoppingList {
+  owner: string
+  list: ShoppingList
 }
 
 export const clampQuantity = (qty: number): number => Math.min(maxQuantity, Math.max(1, Math.round(qty)))

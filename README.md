@@ -245,14 +245,38 @@ also carry `print` for one specific printing. The same card for the same person 
   on) plus `updatedAt`. Renaming or removing a person rewrites the `person` of their items, or
   deletes them, in the same update.
 - **Reads**: one `onSnapshot` listener on the `lists` collection while signed in.
-- **Rules**: only the owner may read or write their lists. A list holds exactly `name`
-  (1–40 characters), `people` (a list of at most 10), `items` (a map of at most 500), `createdAt`
-  and `updatedAt`. Item fields are not checked by the rules.
+- **Rules**: only the owner may write their lists or list them, and only the owner may read a list
+  unless it is shared (see below). A list holds `name` (1–40 characters), `people` (a list of at
+  most 10), `items` (a map of at most 500), `createdAt`, `updatedAt` and, while shared, `shareToken`
+  (a string). Item fields are not checked by the rules.
 
 Code: `src/util/ui/lists/cloudLists.ts` holds the Firestore calls, `ListsProvider.tsx` next to it
 exposes the lists and their actions. The pages are `/lists` (`src/Pages/Lists/Lists.tsx`) and
 `/lists/<listId>` (`ListDetail.tsx`), reached through the Favorites / Lists tabs on the favorites
 page.
+
+### How sharing a list works
+
+A list can be shared as a read-only link, `/shared/list/<token>`. Unlike shared favorites, nothing is
+copied: the link points at the list itself, so viewers always see its current state.
+
+- **Pointer**: sharing creates `listShares/<token>` holding `{ "owner": "<uid>", "listId": "<listId>" }`
+  and sets `shareToken` on the list, both in one batch. The token is a random document id.
+- **Viewing**: `/shared/list/<token>` reads the pointer once, then listens to the list document. No
+  account is needed.
+- **Stopping**: deletes the pointer and removes `shareToken` in one batch; the link then finds
+  nothing. Sharing again creates a new token, so an old link stays dead. Deleting a shared list
+  deletes its pointer too.
+- **Rules**: anyone may `get` a pointer by its token, nobody may list pointers, and only the owner
+  may create one (for a list that exists) or delete it. Pointers are never updated. Anyone may `get`
+  a list whose `shareToken` names an existing pointer that points back at that same owner and list.
+- **What viewers see**: the whole list document, so every field on a list is public while it is
+  shared, including fields added later. The owner's uid is visible in the pointer, as it is in
+  shared favorites; access is controlled by the rules, not by hiding it.
+
+Code: `subscribeToSharedList`, `shareList` and `stopSharingList` in `cloudLists.ts`, the viewer page
+`src/Pages/Lists/SharedList.tsx`, the owner's dialog `ListShareDialog.tsx`. Both pages render
+through `ListView.tsx`, which has a read-only mode.
 
 ### Admin
 

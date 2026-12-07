@@ -20,6 +20,8 @@ interface ContextProps {
   setBought: (listId: string, itemId: string, bought: boolean) => void
   setPerson: (listId: string, itemId: string, person: string) => void
   removeItem: (listId: string, itemId: string) => void
+  shareList: (listId: string) => Promise<void>
+  stopSharingList: (listId: string) => Promise<void>
 }
 
 export const ListsContext = createContext<ContextProps>({
@@ -35,7 +37,9 @@ export const ListsContext = createContext<ContextProps>({
   setQuantity: () => {},
   setBought: () => {},
   setPerson: () => {},
-  removeItem: () => {}
+  removeItem: () => {},
+  shareList: async () => {},
+  stopSharingList: async () => {}
 })
 
 interface Props {
@@ -133,7 +137,29 @@ const ListsProvider: React.FC<Props> = ({ children }) => {
 
   const renameList = useCallback((listId: string, name: string) => run((module, owner) => module.renameList(owner, listId, name)), [run])
 
-  const deleteList = useCallback((listId: string) => run((module, owner) => module.deleteList(owner, listId)), [run])
+  const deleteList = useCallback(
+    (listId: string) => runOnList(listId, (module, owner, list) => module.deleteList(owner, list)),
+    [runOnList]
+  )
+
+  const runShare = useCallback(
+    async (listId: string, action: (module: CloudLists, uid: string, list: ShoppingList) => Promise<void>) => {
+      const list = lists.find((entry) => entry.id == listId)
+      if (uid == undefined || list == undefined) {
+        return
+      }
+      const module = await loadCloud()
+      await action(module, uid, list)
+    },
+    [uid, lists, loadCloud]
+  )
+
+  const shareList = useCallback((listId: string) => runShare(listId, (module, owner, list) => module.shareList(owner, list)), [runShare])
+
+  const stopSharingList = useCallback(
+    (listId: string) => runShare(listId, (module, owner, list) => module.stopSharingList(owner, list)),
+    [runShare]
+  )
 
   const addPerson = useCallback(
     (listId: string, person: string) =>
@@ -214,7 +240,9 @@ const ListsProvider: React.FC<Props> = ({ children }) => {
       setQuantity,
       setBought,
       setPerson,
-      removeItem
+      removeItem,
+      shareList,
+      stopSharingList
     }),
     [
       lists,
@@ -230,7 +258,9 @@ const ListsProvider: React.FC<Props> = ({ children }) => {
       setQuantity,
       setBought,
       setPerson,
-      removeItem
+      removeItem,
+      shareList,
+      stopSharingList
     ]
   )
 

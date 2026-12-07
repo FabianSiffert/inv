@@ -13,6 +13,7 @@ import StartRoute from './Pages/Home/StartRoute'
 import Inventory from './Pages/Inventory/Inventory'
 import ListDetail from './Pages/Lists/ListDetail'
 import Lists from './Pages/Lists/Lists'
+import SharedList from './Pages/Lists/SharedList'
 import Market from './Pages/Market/Market'
 import Pokemon from './Pages/Pokemon/Pokemon'
 import Search from './Pages/Search/Search'
@@ -78,6 +79,10 @@ const router = createBrowserRouter(
         {
           path: 'shared/:token',
           element: <Shared />
+        },
+        {
+          path: 'shared/list/:token',
+          element: <SharedList />
         }
       ]
     }

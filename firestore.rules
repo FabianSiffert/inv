@@ -11,7 +11,7 @@ service cloud.firestore {
     }
 
     function isListDocument(data) {
-      return data.keys().hasOnly(['name', 'people', 'items', 'createdAt', 'updatedAt'])
+      return data.keys().hasOnly(['name', 'people', 'items', 'createdAt', 'updatedAt', 'shareToken'])
         && data.keys().hasAll(['name', 'people', 'items', 'createdAt', 'updatedAt'])
         && data.name is string
         && data.name.size() > 0
@@ -21,7 +21,22 @@ service cloud.firestore {
         && data.items is map
         && data.items.size() <= 500
         && data.createdAt is int
-        && data.updatedAt is int;
+        && data.updatedAt is int
+        && (!('shareToken' in data) || data.shareToken is string);
+    }
+
+    function isListShareDocument(data) {
+      return data.keys().hasOnly(['owner', 'listId'])
+        && data.keys().hasAll(['owner', 'listId'])
+        && data.owner is string
+        && data.listId is string;
+    }
+
+    function isSharedList(uid, listId, data) {
+      return data.get('shareToken', null) is string
+        && exists(/databases/$(database)/documents/listShares/$(data.shareToken))
+        && get(/databases/$(database)/documents/listShares/$(data.shareToken)).data.owner == uid
+        && get(/databases/$(database)/documents/listShares/$(data.shareToken)).data.listId == listId;
     }
 
     function isShareDocument(data) {
@@ -46,7 +61,8 @@ service cloud.firestore {
       allow create, update: if isOwner(uid) && isUserDocument(request.resource.data);
 
       match /lists/{listId} {
-        allow read, delete: if isOwner(uid);
+        allow get: if isOwner(uid) || isSharedList(uid, listId, resource.data);
+        allow list, delete: if isOwner(uid);
         allow create, update: if isOwner(uid) && isListDocument(request.resource.data);
       }
     }
@@ -58,6 +74,14 @@ service cloud.firestore {
       allow update: if isOwner(resource.data.owner)
         && isShareDocument(request.resource.data)
         && request.resource.data.owner == resource.data.owner;
+      allow delete: if isOwner(resource.data.owner);
+    }
+
+    match /listShares/{token} {
+      allow get: if true;
+      allow create: if isListShareDocument(request.resource.data)
+        && isOwner(request.resource.data.owner)
+        && exists(/databases/$(database)/documents/users/$(request.resource.data.owner)/lists/$(request.resource.data.listId));
       allow delete: if isOwner(resource.data.owner);
     }
 

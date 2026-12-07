@@ -19,7 +19,8 @@ const isSingleSetPath = (pathname: string): boolean => pathname == '/' || pathna
 
 const isInventoryPath = (pathname: string): boolean => pathname.startsWith('/inventory') || pathname.startsWith('/shared')
 
-export const isSortablePath = (pathname: string): boolean => !/^\/(artists|pokemon)\/?$/.test(pathname) && !pathname.startsWith('/lists')
+export const isSortablePath = (pathname: string): boolean =>
+  !/^\/(artists|pokemon)\/?$/.test(pathname) && !pathname.startsWith('/lists') && !pathname.startsWith('/shared/list')
 
 const isAvailableMode = (mode: SortMode, pathname: string): boolean =>
   mode == 'release' ? !isSingleSetPath(pathname) : mode == 'urgency' ? isInventoryPath(pathname) : true

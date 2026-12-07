@@ -1,6 +1,17 @@
-import { collection, deleteDoc, deleteField, doc, DocumentData, FieldPath, onSnapshot, setDoc, updateDoc } from 'firebase/firestore'
+import {
+  collection,
+  deleteField,
+  doc,
+  DocumentData,
+  FieldPath,
+  getDoc,
+  onSnapshot,
+  setDoc,
+  updateDoc,
+  writeBatch
+} from 'firebase/firestore'
 import { firestore } from '../../firebase/app'
-import { clampQuantity, isSameCard, ListItem, ShoppingList } from './ShoppingList'
+import { clampQuantity, isSameCard, ListItem, SharedShoppingList, ShoppingList } from './ShoppingList'
 
 interface StoredItem {
   cardId: string
@@ -19,6 +30,10 @@ const listsCollection = (uid: string) => collection(firestore, 'users', uid, 'li
 const listDocument = (uid: string, listId: string) => doc(firestore, 'users', uid, 'lists', listId)
 
 const newId = (uid: string): string => doc(listsCollection(uid)).id
+
+const listSharesCollection = collection(firestore, 'listShares')
+
+const listShareDocument = (token: string) => doc(listSharesCollection, token)
 
 const itemField = (itemId: string, field?: keyof StoredItem): FieldPath =>
   field == undefined ? new FieldPath('items', itemId) : new FieldPath('items', itemId, field)
@@ -67,6 +82,7 @@ const toStoredItem = (item: NewListItem): StoredItem => {
 
 const toList = (id: string, data: DocumentData): ShoppingList => ({
   id,
+  ...(typeof data.shareToken == 'string' ? { shareToken: data.shareToken } : {}),
   name: typeof data.name == 'string' ? data.name : '',
   people: Array.isArray(data.people) ? data.people.filter((person): person is string => typeof person == 'string') : [],
   items: Object.entries((data.items ?? {}) as Record<string, unknown>)
@@ -94,7 +110,74 @@ export const createList = (uid: string, listId: string, name: string, people: st
 export const renameList = (uid: string, listId: string, name: string) =>
   updateDoc(listDocument(uid, listId), { name, updatedAt: Date.now() })
 
-export const deleteList = (uid: string, listId: string) => deleteDoc(listDocument(uid, listId))
+export const deleteList = (uid: string, list: ShoppingList) => {
+  const batch = writeBatch(firestore)
+  if (list.shareToken != undefined) {
+    batch.delete(listShareDocument(list.shareToken))
+  }
+  batch.delete(listDocument(uid, list.id))
+  return batch.commit()
+}
+
+export const shareList = (uid: string, list: ShoppingList) => {
+  const token = doc(listSharesCollection).id
+  const batch = writeBatch(firestore)
+  batch.set(listShareDocument(token), { owner: uid, listId: list.id })
+  batch.update(listDocument(uid, list.id), { shareToken: token, updatedAt: Date.now() })
+  return batch.commit()
+}
+
+export const stopSharingList = (uid: string, list: ShoppingList) => {
+  if (list.shareToken == undefined) {
+    return Promise.resolve()
+  }
+  const batch = writeBatch(firestore)
+  batch.delete(listShareDocument(list.shareToken))
+  batch.update(listDocument(uid, list.id), { shareToken: deleteField(), updatedAt: Date.now() })
+  return batch.commit()
+}
+
+const isPermissionDenied = (error: unknown): boolean => (error as { code?: unknown } | undefined)?.code == 'permission-denied'
+
+export const subscribeToSharedList = (
+  token: string,
+  onChange: (shared: SharedShoppingList | undefined) => void,
+  onError: (error: unknown) => void
+): (() => void) => {
+  let cancelled = false
+  let unsubscribe: (() => void) | undefined
+  getDoc(listShareDocument(token))
+    .then((pointer) => {
+      if (cancelled) {
+        return
+      }
+      const data = pointer.data()
+      if (data == undefined || typeof data.owner != 'string' || typeof data.listId != 'string') {
+        onChange(undefined)
+        return
+      }
+      const owner = data.owner
+      unsubscribe = onSnapshot(
+        listDocument(owner, data.listId),
+        (snapshot) => {
+          const list = snapshot.data()
+          if (list == undefined) {
+            if (!snapshot.metadata.fromCache) {
+              onChange(undefined)
+            }
+            return
+          }
+          onChange({ owner, list: toList(snapshot.id, list) })
+        },
+        (error) => (isPermissionDenied(error) ? onChange(undefined) : onError(error))
+      )
+    })
+    .catch((error: unknown) => (isPermissionDenied(error) ? onChange(undefined) : onError(error)))
+  return () => {
+    cancelled = true
+    unsubscribe?.()
+  }
+}
 
 export const addPerson = (uid: string, list: ShoppingList, person: string) =>
   updateDoc(listDocument(uid, list.id), { people: [...list.people, person], updatedAt: Date.now() })

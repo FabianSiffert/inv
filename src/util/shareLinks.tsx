@@ -13,6 +13,8 @@ export const artistShareLink = (slug: string) => `${window.location.origin}${imp
 
 export const favoritesShareLink = (token: string) => `${window.location.origin}${import.meta.env.BASE_URL}shared/${token}`
 
+export const listShareLink = (token: string) => `${window.location.origin}${import.meta.env.BASE_URL}shared/list/${token}`
+
 export const cardmarketSearchLink = (card: PokemonCard) =>
   `https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=${encodeURIComponent(card.name)}`
 

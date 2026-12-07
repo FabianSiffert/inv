@@ -323,3 +323,33 @@ a.price:hover {
   color: var(--secondary-color);
   cursor: pointer;
 }
+
+.chip.chipActive {
+  @include pastel(var(--elementGreen), 45%);
+}
+
+.viewOnlyTag,
+.boughtTag {
+  @include surface($surfaceRadiusSmall);
+  @include typoFieldValue;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.7rem;
+}
+
+.viewOnlyTag {
+  @include pastel(var(--elementBlue), 35%);
+}
+
+.boughtTag {
+  @include pastel(var(--elementGreen), 45%);
+}
+
+.ownerHint {
+  padding-top: 0.5rem;
+  color: var(--secondary-color);
+}
+
+.inlineLink {
+  color: var(--color);
+  text-decoration: underline;
+}

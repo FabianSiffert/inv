@@ -319,6 +319,12 @@ const en = {
   listLabel: 'List',
   newList: 'New list',
   addCardToList: 'Add',
+  shareListTitle: 'Share list',
+  listSharedTitle: 'List shared',
+  shareListBody:
+    'Anyone with the link can see this list without an account: people, cards, prices, totals and what is bought. Changes show up live. Only you can edit it.',
+  copyListShareLink: 'Copy link to this list',
+  openYourList: 'Open your list',
   cancel: 'Cancel',
   save: 'Save',
   remove: 'Remove'
@@ -627,6 +633,12 @@ const de: Strings = {
   listLabel: 'Liste',
   newList: 'Neue Liste',
   addCardToList: 'Hinzufügen',
+  shareListTitle: 'Liste teilen',
+  listSharedTitle: 'Liste geteilt',
+  shareListBody:
+    'Wer den Link hat, sieht diese Liste ohne Konto: Personen, Karten, Preise, Summen und was gekauft ist. Änderungen erscheinen live. Bearbeiten kannst nur du.',
+  copyListShareLink: 'Link zu dieser Liste kopieren',
+  openYourList: 'Zu deiner Liste',
   cancel: 'Abbrechen',
   save: 'Speichern',
   remove: 'Entfernen'
