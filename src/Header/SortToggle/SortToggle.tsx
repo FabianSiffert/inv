@@ -17,7 +17,7 @@ const sortModeIcons: Record<SortMode, ReactElement> = {
 
 const isSingleSetPath = (pathname: string): boolean => pathname == '/' || pathname.startsWith('/market')
 
-const isInventoryPath = (pathname: string): boolean => pathname.startsWith('/inventory')
+const isInventoryPath = (pathname: string): boolean => pathname.startsWith('/inventory') || pathname.startsWith('/shared')
 
 export const isSortablePath = (pathname: string): boolean => !/^\/(artists|pokemon)\/?$/.test(pathname)
 

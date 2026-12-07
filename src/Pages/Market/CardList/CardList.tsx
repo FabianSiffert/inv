@@ -6,6 +6,7 @@ import { releaseAgeBucketOf } from '../../../util/ui/sort/releaseAge'
 import { SortContext } from '../../../util/ui/sort/SortProvider'
 import { Urgency } from '../../../util/ui/favorites/Favorite'
 import { FavoritesContext } from '../../../util/ui/favorites/FavoritesProvider'
+import { SharedListContext } from '../../../util/ui/favorites/SharedListContext'
 import { LanguageContext, localizedName, useStrings } from '../../../util/ui/language/LanguageProvider'
 import { Strings } from '../../../util/ui/language/strings'
 import { useIsMobile } from '../../../util/ui/useIsMobile'
@@ -106,7 +107,8 @@ const tierClassNames: Record<RarityTier, string> = {
 export default function CardList(props: CardListProps) {
   const { sortMode } = useContext(SortContext)
   const { germanNames } = useContext(LanguageContext)
-  const { urgencyOf } = useContext(FavoritesContext)
+  const { urgencyOf: ownUrgencyOf } = useContext(FavoritesContext)
+  const urgencyOf = useContext(SharedListContext)?.urgencyOf ?? ownUrgencyOf
   const t = useStrings()
   const isMobile = useIsMobile()
   const entries = props.entries ?? []

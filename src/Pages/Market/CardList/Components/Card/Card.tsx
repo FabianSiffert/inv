@@ -5,6 +5,7 @@ import { UrgencyBadge } from '../../../../../Components/UrgencyPicker/UrgencyPic
 import { PokemonCard } from '../../../../../util/api/pokemonTGC/model/PokemonCard'
 import { useImageOverride } from '../../../../../util/overrides/cardOverrides'
 import { FavoritesContext } from '../../../../../util/ui/favorites/FavoritesProvider'
+import { SharedListContext } from '../../../../../util/ui/favorites/SharedListContext'
 import { useLocalizedName, useStrings } from '../../../../../util/ui/language/LanguageProvider'
 import { printDisplayPrice } from '../../../../../util/cardPrice'
 import { isSecretRare } from '../../../../../util/ui/sort/rarity'
@@ -61,7 +62,8 @@ export function Card({
 }: CardWithDetailsProps) {
   const cardName = useLocalizedName(card)
   const t = useStrings()
-  const { favorites, urgencyOf } = useContext(FavoritesContext)
+  const { favorites, urgencyOf: ownUrgencyOf } = useContext(FavoritesContext)
+  const urgencyOf = useContext(SharedListContext)?.urgencyOf ?? ownUrgencyOf
   const imageOverride = useImageOverride(card.id)?.source
   const showFavoriteMark =
     !showUrgency && favorites.some((favorite) => favorite.cardId == card.id && (print == undefined || favorite.print == print))

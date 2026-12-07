@@ -66,3 +66,12 @@
   font-size: 0.55rem;
   white-space: nowrap;
 }
+
+.readOnly {
+  cursor: default;
+  pointer-events: none;
+}
+
+.inactive {
+  opacity: 0.5;
+}

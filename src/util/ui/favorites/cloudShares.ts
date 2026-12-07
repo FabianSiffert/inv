@@ -1,17 +1,27 @@
-import { collection, deleteDoc, doc, limit, onSnapshot, query, setDoc, updateDoc, where } from 'firebase/firestore'
+import { collection, deleteDoc, doc, DocumentData, limit, onSnapshot, query, setDoc, updateDoc, where } from 'firebase/firestore'
 import { firestore } from '../../firebase/app'
 import { toFavorites, toStoredFavorites } from './cloudFavorites'
 import { Favorite } from './Favorite'
 
-export interface OwnShare {
-  token: string
+export interface SharedFavorites {
+  owner: string
   name: string
   favorites: Favorite[]
+}
+
+export interface OwnShare extends SharedFavorites {
+  token: string
 }
 
 const shares = collection(firestore, 'shares')
 
 const shareDocument = (token: string) => doc(shares, token)
+
+const toSharedFavorites = (data: DocumentData): SharedFavorites => ({
+  owner: typeof data.owner == 'string' ? data.owner : '',
+  name: typeof data.name == 'string' ? data.name : '',
+  favorites: toFavorites(data.favorites as Record<string, unknown> | undefined)
+})
 
 export const subscribeToOwnShare = (uid: string, onChange: (share: OwnShare | undefined) => void, onError: (error: unknown) => void) =>
   onSnapshot(
@@ -22,12 +32,27 @@ export const subscribeToOwnShare = (uid: string, onChange: (share: OwnShare | un
         onChange(undefined)
         return
       }
-      const data = found.data()
-      onChange({
-        token: found.id,
-        name: typeof data.name == 'string' ? data.name : '',
-        favorites: toFavorites(data.favorites as Record<string, unknown> | undefined)
-      })
+      onChange({ token: found.id, ...toSharedFavorites(found.data()) })
+    },
+    onError
+  )
+
+export const subscribeToShare = (
+  token: string,
+  onChange: (share: SharedFavorites | undefined) => void,
+  onError: (error: unknown) => void
+) =>
+  onSnapshot(
+    shareDocument(token),
+    (snapshot) => {
+      const data = snapshot.data()
+      if (data == undefined) {
+        if (!snapshot.metadata.fromCache) {
+          onChange(undefined)
+        }
+        return
+      }
+      onChange(toSharedFavorites(data))
     },
     onError
   )

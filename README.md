@@ -203,8 +203,14 @@ id of a document in `shares/`:
   cannot be enumerated. Only the owner may create, change or delete it, `owner` cannot change, and
   the document holds exactly `owner`, `name` (1–40 characters), `favorites` (a map) and `updatedAt`.
 
+- **Viewing**: `/shared/<token>` listens to the document, so the page follows the owner's changes
+  live. Priorities shown there are the owner's and read-only; the star on a card adds it to the
+  viewer's own favorites. A small `?` next to both explains this.
+
 Code: `src/util/ui/favorites/cloudShares.ts` holds the Firestore calls, `ShareProvider.tsx` next to
-it keeps the share in sync.
+it keeps the share in sync, `src/Pages/Shared/Shared.tsx` is the viewer page and provides
+`SharedListContext`, which card tiles, the card list and the priority panel read the owner's
+priorities from.
 
 ### Admin
 

@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { CopyButton } from '../../../../../Components/CopyButton/CopyButton'
 import { FavoriteButton } from '../../../../../Components/FavoriteButton/FavoriteButton'
 import { AdminCardActions, AdminImageBadges } from '../../../../../Components/ImageOverrideDialog/ImageOverrideDialog'
+import InfoHint from '../../../../../Components/InfoHint/InfoHint'
 import { UrgencyPicker } from '../../../../../Components/UrgencyPicker/UrgencyPicker'
 import { PokemonCard, PokemonCardProp } from '../../../../../util/api/pokemonTGC/model/PokemonCard'
 import { spriteUrl } from '../../../../../util/api/pokemonTGC/model/Pokemon'
@@ -10,6 +11,7 @@ import { setPath } from '../../../../../util/api/pokemonTGC/model/PokemonSet'
 import { mainSetIdOf } from '../../../../../util/api/pokemonTGC/setGroups'
 import { formatSetReleaseDate } from '../../../../../util/format/date'
 import { useCardImageSources } from '../../../../../util/overrides/cardOverrides'
+import { SharedListContext } from '../../../../../util/ui/favorites/SharedListContext'
 import { isSecretRare } from '../../../../../util/ui/sort/rarity'
 import { useLocalizedName, useStrings } from '../../../../../util/ui/language/LanguageProvider'
 import { SearchContext } from '../../../../../util/ui/search/SearchProvider'
@@ -112,6 +114,7 @@ export function CardBaseDetails(props: CardBaseDetailsProps) {
   const cardName = useLocalizedName(props.card)
   const t = useStrings()
   const pokedexNumber = props.card.nationalPokedexNumbers?.[0]
+  const sharedList = useContext(SharedListContext)
 
   return (
     <div className={styles.cardBaseInformationContainer}>
@@ -128,6 +131,7 @@ export function CardBaseDetails(props: CardBaseDetailsProps) {
         <h2 className={styles.cardTitle}>{cardName}</h2>
         <CopyButton variant='share' value={cardShareLink(props.card)} label={t.copyLinkToCard} />
         <FavoriteButton card={props.card} print={props.print} showPrint={props.print != undefined} />
+        {sharedList != undefined && <InfoHint label={t.favoriteInfo}>{t.addToOwnFavoritesHint(sharedList.ownerName)}</InfoHint>}
       </div>
       <div className={styles.metaRow}>
         {props.card.rarity && <span className={styles.metaChip}>{props.card.rarity}</span>}

@@ -18,10 +18,11 @@ type SortScope = 'browse' | 'favorites'
 
 const sortScopeSettings: Record<SortScope, { storageKey: string; defaultMode: SortMode }> = {
   browse: { storageKey: 'inv-sort', defaultMode: 'price' },
-  favorites: { storageKey: 'inv-sort-favorites', defaultMode: 'release' }
+  favorites: { storageKey: 'inv-sort-favorites', defaultMode: 'urgency' }
 }
 
-const sortScopeOfPath = (pathname: string): SortScope => (pathname.startsWith('/inventory') ? 'favorites' : 'browse')
+const sortScopeOfPath = (pathname: string): SortScope =>
+  pathname.startsWith('/inventory') || pathname.startsWith('/shared') ? 'favorites' : 'browse'
 
 interface ContextProps {
   sortMode: SortMode
