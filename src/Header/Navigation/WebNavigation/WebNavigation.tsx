@@ -29,7 +29,7 @@ export default function WebNavigation() {
   const isMobile = useIsMobile()
   const t = useStrings()
   const location = useLocation()
-  const isOnFavorites = location.pathname.startsWith('/inventory')
+  const isOnFavorites = location.pathname.startsWith('/inventory') || location.pathname.startsWith('/lists')
   const currentLocation = `${location.pathname}${location.search}`
 
   return (

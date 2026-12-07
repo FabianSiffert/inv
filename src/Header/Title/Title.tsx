@@ -8,12 +8,12 @@ import { CardBackIcon, PikachuIcon, SmeargleIcon } from './ModeIcons'
 import styles from './Title.module.scss'
 
 type BrowseMode = 'cards' | 'dex' | 'artists'
-type PlaceMode = 'favorites' | 'shared' | 'search'
+type PlaceMode = 'favorites' | 'lists' | 'shared' | 'search'
 type Mode = BrowseMode | PlaceMode
 
 const browseModes: BrowseMode[] = ['cards', 'dex', 'artists']
 
-type ModeLabel = 'sets' | 'pokemon' | 'artists' | 'favorites' | 'sharedList' | 'search'
+type ModeLabel = 'sets' | 'pokemon' | 'artists' | 'favorites' | 'lists' | 'sharedList' | 'search'
 
 interface ModeSettings {
   label: ModeLabel
@@ -55,6 +55,14 @@ const placeModeSettings: Record<PlaceMode, ModeSettings> = {
       </span>
     )
   },
+  lists: {
+    label: 'lists',
+    icon: (
+      <span className={styles.modeStar}>
+        <StarIcon />
+      </span>
+    )
+  },
   shared: {
     label: 'sharedList',
     icon: (
@@ -73,11 +81,14 @@ const placeModeSettings: Record<PlaceMode, ModeSettings> = {
   }
 }
 
-const isBrowseMode = (mode: Mode): mode is BrowseMode => mode != 'favorites' && mode != 'shared' && mode != 'search'
+const isBrowseMode = (mode: Mode): mode is BrowseMode => mode != 'favorites' && mode != 'lists' && mode != 'shared' && mode != 'search'
 
 const modeOfPath = (pathname: string): Mode => {
   if (pathname.startsWith('/inventory')) {
     return 'favorites'
+  }
+  if (pathname.startsWith('/lists')) {
+    return 'lists'
   }
   if (pathname.startsWith('/shared')) {
     return 'shared'

@@ -250,7 +250,9 @@ also carry `print` for one specific printing. The same card for the same person 
   and `updatedAt`. Item fields are not checked by the rules.
 
 Code: `src/util/ui/lists/cloudLists.ts` holds the Firestore calls, `ListsProvider.tsx` next to it
-exposes the lists and their actions.
+exposes the lists and their actions. The pages are `/lists` (`src/Pages/Lists/Lists.tsx`) and
+`/lists/<listId>` (`ListDetail.tsx`), reached through the Favorites / Lists tabs on the favorites
+page.
 
 ### Admin
 

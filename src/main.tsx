@@ -11,6 +11,8 @@ import Artists from './Pages/Artists/Artists'
 import Home from './Pages/Home/Home'
 import StartRoute from './Pages/Home/StartRoute'
 import Inventory from './Pages/Inventory/Inventory'
+import ListDetail from './Pages/Lists/ListDetail'
+import Lists from './Pages/Lists/Lists'
 import Market from './Pages/Market/Market'
 import Pokemon from './Pages/Pokemon/Pokemon'
 import Search from './Pages/Search/Search'
@@ -23,6 +25,7 @@ import AuthProvider from './util/auth/AuthProvider'
 import FavoritesProvider from './util/ui/favorites/FavoritesProvider'
 import ShareProvider from './util/ui/favorites/ShareProvider'
 import LanguageProvider from './util/ui/language/LanguageProvider'
+import ListsProvider from './util/ui/lists/ListsProvider'
 import SearchProvider from './util/ui/search/SearchProvider'
 import ThemeProvider from './util/ui/theme/ThemeProvider'
 import TileSizeProvider from './util/ui/tileSize/TileSizeProvider'
@@ -47,6 +50,14 @@ const router = createBrowserRouter(
         {
           path: 'inventory',
           element: <Inventory />
+        },
+        {
+          path: 'lists',
+          element: <Lists />
+        },
+        {
+          path: 'lists/:id',
+          element: <ListDetail />
         },
         {
           path: 'market',
@@ -159,7 +170,9 @@ root.render(
                 <AdminProvider>
                   <FavoritesProvider>
                     <ShareProvider>
-                      <RouterProvider router={router} />
+                      <ListsProvider>
+                        <RouterProvider router={router} />
+                      </ListsProvider>
                     </ShareProvider>
                   </FavoritesProvider>
                 </AdminProvider>

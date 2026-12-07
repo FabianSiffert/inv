@@ -1,0 +1,21 @@
+@use 'globalDesignElements.module' as *;
+
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.tab {
+  @include surfaceInteractive($surfaceRadiusSmall);
+  @include pastel(var(--elementEggshell), 40%);
+  @include typoFieldValue;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.85rem;
+  color: var(--color);
+  text-decoration: none;
+}
+
+.tab.active {
+  @include pastel(var(--elementYellow), 60%);
+}

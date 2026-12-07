@@ -1,5 +1,6 @@
 import { useContext, useEffect, useMemo, useState } from 'react'
 import CardsValue from '../../Components/CardsValue/CardsValue'
+import ListTabs from '../../Components/ListTabs/ListTabs'
 import ShareFavoritesDialog from '../../Components/ShareFavoritesDialog/ShareFavoritesDialog'
 import { HeaderContext } from '../../Header/HeaderProvider'
 import SearchToggle from '../../Header/SearchToggle/SearchToggle'
@@ -58,6 +59,7 @@ export default function Inventory() {
     <div className={styles.inventoryPage}>
       <div className={`${pageStyles.backdrop} ${pageStyles.backdropFavorites}`} aria-hidden='true' />
       <PokemonSuggestions hasLocalResults={favoriteEntries.length > 0} />
+      <ListTabs />
       <FavoritesStatus count={favorites.length} source={source} isLoading={isLoading} />
       {!isLoading && !isFetching && allFavoriteEntries.length > 0 && (
         <CardsValue entries={allFavoriteEntries} label={t.favoritesValue} showPricedTotal={false} className={styles.summaryValue} />

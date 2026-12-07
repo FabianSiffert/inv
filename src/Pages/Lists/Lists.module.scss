@@ -1,0 +1,325 @@
+@use 'globalDesignElements.module' as *;
+
+.listsPage {
+  padding-top: 1.5rem;
+
+  @media (max-width: $smallScreen - 1px) {
+    padding-bottom: 5.5rem;
+  }
+}
+
+.headerStatus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.message {
+  margin: 3rem auto 0 auto;
+  max-width: 32rem;
+  padding: 2rem;
+  @include surface;
+  @include pastel(var(--elementPeach), 50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.headline {
+  @include typoDisplay;
+  font-size: 1.1rem;
+  color: var(--color);
+}
+
+.detail {
+  color: var(--secondary-color);
+}
+
+.error {
+  margin-top: 1rem;
+  font-family: $monoFont;
+  font-size: 0.85rem;
+  color: var(--elementRed);
+}
+
+.signIn,
+.primaryButton,
+.chip {
+  @include surfaceInteractive($surfaceRadiusSmall);
+  @include typoFieldValue;
+  border: none;
+  color: var(--color);
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.signIn {
+  @include pastel(var(--elementLavender), 60%);
+  margin-top: 0.5rem;
+  padding: 0.6rem 1.1rem;
+}
+
+.primaryButton {
+  @include pastel(var(--elementLavender), 60%);
+  padding: 0.55rem 1rem;
+  font-size: 0.85rem;
+}
+
+.chip {
+  @include pastel(var(--elementBlue), 35%);
+  padding: 0.2rem 0.6rem;
+  font-size: 0.75rem;
+}
+
+.input {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  max-width: 24rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--card-border-color);
+  border-radius: $surfaceRadiusSmall;
+  background-color: var(--card-background-color);
+  font-family: $monoFont;
+  font-size: 0.85rem;
+  color: var(--color);
+
+  &::placeholder {
+    color: var(--secondary-color);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--marker);
+    outline-offset: 2px;
+  }
+}
+
+.createRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 1rem;
+}
+
+.overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 1.5rem 0 0 0;
+  list-style: none;
+}
+
+.listLink {
+  @include surfaceInteractive;
+  @include pastel(var(--elementYellow), 35%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem 1.2rem;
+  color: var(--color);
+  text-decoration: none;
+}
+
+.listName {
+  @include typoDisplay;
+  font-size: 1rem;
+}
+
+.listMeta,
+.meta,
+.summaryMeta {
+  font-family: $monoFont;
+  font-size: 0.75rem;
+  color: var(--secondary-color);
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-top: 1.25rem;
+}
+
+.summaryRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+
+.summaryLabel {
+  @include typoFieldLabel;
+  min-width: 6rem;
+  color: var(--secondary-color);
+}
+
+.summaryAmount {
+  @include surface($surfaceRadiusSmall);
+  @include pastel(var(--elementYellow), 45%);
+  @include typoFieldValue;
+  padding: 0.25rem 0.6rem;
+  color: var(--color);
+  font-variant-numeric: tabular-nums;
+}
+
+.summaryTotal .summaryLabel {
+  color: var(--color);
+}
+
+.group {
+  padding-top: 1.75rem;
+}
+
+.groupHeadline {
+  @include typoDisplay;
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 0 0 0.75rem 0;
+  font-size: 1.05rem;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  @include surface($surfaceRadiusSmall);
+  @include pastel(var(--elementEggshell), 40%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.row.bought {
+  opacity: 0.55;
+
+  .name {
+    text-decoration: line-through;
+  }
+}
+
+.thumb {
+  flex: 0 0 auto;
+  width: 2.75rem;
+
+  img {
+    @include cardImageStyle;
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+.info {
+  display: flex;
+  flex: 1 1 12rem;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.name {
+  @include typoFieldValue;
+  color: var(--color);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.price {
+  @include typoFieldValue;
+  font-size: 0.8rem;
+  color: var(--color);
+  font-variant-numeric: tabular-nums;
+}
+
+a.price:hover {
+  text-decoration: underline;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.stepButton,
+.removeButton {
+  @include surfaceInteractive($surfaceRadiusSmall);
+  @include typoFieldValue;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: none;
+  color: var(--color);
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.stepButton {
+  @include pastel(var(--elementBlue), 35%);
+}
+
+.removeButton {
+  @include pastel(var(--elementRed), 40%);
+}
+
+.quantity {
+  @include typoFieldValue;
+  min-width: 1.5rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.select {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--card-border-color);
+  border-radius: $surfaceRadiusSmall;
+  background-color: var(--card-background-color);
+  font-family: $monoFont;
+  font-size: 0.8rem;
+  color: var(--color);
+}
+
+.boughtToggle {
+  @include typoFieldLabel;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--secondary-color);
+  cursor: pointer;
+}
