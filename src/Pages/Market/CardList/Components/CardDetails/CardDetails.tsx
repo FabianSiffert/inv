@@ -1,5 +1,6 @@
 import { useContext, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { AddToList } from '../../../../../Components/AddToList/AddToList'
 import { CopyButton } from '../../../../../Components/CopyButton/CopyButton'
 import { FavoriteButton } from '../../../../../Components/FavoriteButton/FavoriteButton'
 import { AdminCardActions, AdminImageBadges } from '../../../../../Components/ImageOverrideDialog/ImageOverrideDialog'
@@ -67,6 +68,7 @@ export function CardDetails(props: CardDetailsProps) {
             <CardBaseDetails card={props.card} print={props.print} onClose={props.onClose} />
             <SetInformation card={props.card} />
             <UrgencyPicker card={props.card} print={props.print} />
+            <AddToList card={props.card} print={props.print} />
             <CardPrices card={props.card} print={props.print} />
           </div>
         </div>

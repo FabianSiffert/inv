@@ -315,6 +315,10 @@ const en = {
   listFor: 'For',
   removeFromList: (name: string) => `Remove ${name} from the list`,
   copyListAsText: 'Copy list as text',
+  addToList: 'Add to list',
+  listLabel: 'List',
+  newList: 'New list',
+  addCardToList: 'Add',
   cancel: 'Cancel',
   save: 'Save',
   remove: 'Remove'
@@ -619,6 +623,10 @@ const de: Strings = {
   listFor: 'Für',
   removeFromList: (name: string) => `${name} von der Liste entfernen`,
   copyListAsText: 'Liste als Text kopieren',
+  addToList: 'Auf eine Liste',
+  listLabel: 'Liste',
+  newList: 'Neue Liste',
+  addCardToList: 'Hinzufügen',
   cancel: 'Abbrechen',
   save: 'Speichern',
   remove: 'Entfernen'
