@@ -17,7 +17,8 @@ interface ContextProps {
   removePerson: (listId: string, person: string) => void
   addCard: (listId: string, card: PokemonCard, print: string | undefined, people: string[], qty: number) => void
   setQuantity: (listId: string, itemId: string, qty: number) => void
-  setBought: (listId: string, itemId: string, bought: boolean) => void
+  setBoughtQuantity: (listId: string, itemId: string, boughtQty: number) => void
+  setCardBought: (listId: string, cardId: string, print: string | undefined, bought: boolean) => void
   setPerson: (listId: string, itemId: string, person: string) => void
   removeItem: (listId: string, itemId: string) => void
   shareList: (listId: string) => Promise<void>
@@ -35,7 +36,8 @@ export const ListsContext = createContext<ContextProps>({
   removePerson: () => {},
   addCard: () => {},
   setQuantity: () => {},
-  setBought: () => {},
+  setBoughtQuantity: () => {},
+  setCardBought: () => {},
   setPerson: () => {},
   removeItem: () => {},
   shareList: async () => {},
@@ -191,7 +193,7 @@ const ListsProvider: React.FC<Props> = ({ children }) => {
           setId: card.set.id,
           qty: clampQuantity(qty),
           person,
-          bought: false,
+          boughtQty: 0,
           addedAt
         }
         if (print != undefined) {
@@ -205,13 +207,21 @@ const ListsProvider: React.FC<Props> = ({ children }) => {
   )
 
   const setQuantity = useCallback(
-    (listId: string, itemId: string, qty: number) => run((module, owner) => module.setItemQuantity(owner, listId, itemId, qty)),
-    [run]
+    (listId: string, itemId: string, qty: number) =>
+      runOnList(listId, (module, owner, list) => module.setItemQuantity(owner, list, itemId, qty)),
+    [runOnList]
   )
 
-  const setBought = useCallback(
-    (listId: string, itemId: string, bought: boolean) => run((module, owner) => module.setItemBought(owner, listId, itemId, bought)),
-    [run]
+  const setBoughtQuantity = useCallback(
+    (listId: string, itemId: string, boughtQty: number) =>
+      runOnList(listId, (module, owner, list) => module.setItemBoughtQuantity(owner, list, itemId, boughtQty)),
+    [runOnList]
+  )
+
+  const setCardBought = useCallback(
+    (listId: string, cardId: string, print: string | undefined, bought: boolean) =>
+      runOnList(listId, (module, owner, list) => module.setCardBought(owner, list, cardId, print, bought)),
+    [runOnList]
   )
 
   const setPerson = useCallback(
@@ -238,7 +248,8 @@ const ListsProvider: React.FC<Props> = ({ children }) => {
       removePerson,
       addCard,
       setQuantity,
-      setBought,
+      setBoughtQuantity,
+      setCardBought,
       setPerson,
       removeItem,
       shareList,
@@ -256,7 +267,8 @@ const ListsProvider: React.FC<Props> = ({ children }) => {
       removePerson,
       addCard,
       setQuantity,
-      setBought,
+      setBoughtQuantity,
+      setCardBought,
       setPerson,
       removeItem,
       shareList,

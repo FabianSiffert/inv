@@ -6,7 +6,7 @@ import { DisplayPrice, printDisplayPrice } from '../../util/cardPrice'
 import { formatPrice, toEur } from '../../util/format/price'
 import { LanguageContext, localizedName, useStrings } from '../../util/ui/language/LanguageProvider'
 import { ListsContext } from '../../util/ui/lists/ListsProvider'
-import { ListItem, maxQuantity, ShoppingList } from '../../util/ui/lists/ShoppingList'
+import { isFullyBought, ListItem, maxQuantity, ShoppingList } from '../../util/ui/lists/ShoppingList'
 import { noBaseParams, useCardNavigation } from '../../util/ui/cards/useCardNavigation'
 import { matchesSearch, SearchContext } from '../../util/ui/search/SearchProvider'
 import { useIsMobile } from '../../util/ui/useIsMobile'
@@ -247,7 +247,7 @@ function ListRow({ listId, people, row, readOnly, onOpen }: ListRowProps) {
   const priceLabel = price == undefined ? undefined : `${item.qty > 1 ? `${item.qty} × ` : ''}${formatPrice(price.amount, price.currency)}`
 
   return (
-    <li className={item.bought ? `${styles.row} ${styles.bought}` : styles.row}>
+    <li className={isFullyBought(item) ? `${styles.row} ${styles.bought}` : styles.row}>
       <button type='button' className={styles.thumb} tabIndex={-1} aria-hidden='true' disabled={card == undefined} onClick={onOpen}>
         {card?.images.small != undefined && <img src={card.images.small} alt='' loading='lazy' />}
       </button>
@@ -274,7 +274,7 @@ function ListRow({ listId, people, row, readOnly, onOpen }: ListRowProps) {
       {readOnly ? (
         <div className={styles.controls}>
           <span className={styles.quantity}>{`${item.qty}×`}</span>
-          {item.bought && <span className={styles.boughtTag}>{t.bought}</span>}
+          {isFullyBought(item) && <span className={styles.boughtTag}>{t.bought}</span>}
         </div>
       ) : (
         <ListRowControls listId={listId} people={people} item={item} name={name} />
@@ -291,7 +291,7 @@ interface ListRowControlsProps {
 }
 
 function ListRowControls({ listId, people, item, name }: ListRowControlsProps) {
-  const { setQuantity, setBought, setPerson, removeItem } = useContext(ListsContext)
+  const { setQuantity, setBoughtQuantity, setPerson, removeItem } = useContext(ListsContext)
   const t = useStrings()
 
   return (
@@ -332,7 +332,11 @@ function ListRowControls({ listId, people, item, name }: ListRowControlsProps) {
         </select>
       )}
       <label className={styles.boughtToggle}>
-        <input type='checkbox' checked={item.bought} onChange={(event) => setBought(listId, item.id, event.target.checked)} />
+        <input
+          type='checkbox'
+          checked={isFullyBought(item)}
+          onChange={(event) => setBoughtQuantity(listId, item.id, event.target.checked ? item.qty : 0)}
+        />
         <span>{t.bought}</span>
       </label>
       <button type='button' className={styles.removeButton} aria-label={t.removeFromList(name)} onClick={() => removeItem(listId, item.id)}>

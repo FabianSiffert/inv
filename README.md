@@ -228,7 +228,7 @@ Each list is a document at `users/<uid>/lists/<listId>`:
       "setId": "sv03",
       "qty": 2,
       "person": "Alex",
-      "bought": false,
+      "boughtQty": 1,
       "addedAt": 1762436400000
     }
   },
@@ -237,8 +237,11 @@ Each list is a document at `users/<uid>/lists/<listId>`:
 }
 ```
 
-`people` are plain names the order is split between; no account is needed for them. An item may
-also carry `print` for one specific printing. The same card for the same person is one item whose
+`people` are plain names the order is split between; no account is needed for them. `boughtQty`
+(0 to `qty`) records how many copies have been bought, since an order does not always arrive at
+once; items written before it existed carry `bought: true/false` instead, which is read as all or
+nothing and removed on the next write to that item. An item may also carry `print` for one specific
+printing. The same card for the same person is one item whose
 `qty` grows; the same card for two people is two items.
 
 - **Writes**: every change is an `updateDoc` on the fields it touches (`items.<itemId>.qty` and so

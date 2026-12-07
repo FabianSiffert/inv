@@ -11,7 +11,7 @@ export interface ListItem {
   print?: string
   qty: number
   person: string
-  bought: boolean
+  boughtQty: number
   addedAt: number
 }
 
@@ -31,6 +31,10 @@ export interface SharedShoppingList {
 }
 
 export const clampQuantity = (qty: number): number => Math.min(maxQuantity, Math.max(1, Math.round(qty)))
+
+export const clampBought = (boughtQty: number, qty: number): number => Math.min(qty, Math.max(0, Math.round(boughtQty)))
+
+export const isFullyBought = (item: Pick<ListItem, 'qty' | 'boughtQty'>): boolean => item.boughtQty >= item.qty
 
 export const isSameCard = (item: Pick<ListItem, 'cardId' | 'print'>, cardId: string, print?: string): boolean =>
   item.cardId == cardId && item.print == print

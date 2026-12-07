@@ -11,7 +11,7 @@ import {
   writeBatch
 } from 'firebase/firestore'
 import { firestore } from '../../firebase/app'
-import { clampQuantity, isSameCard, ListItem, SharedShoppingList, ShoppingList } from './ShoppingList'
+import { clampBought, clampQuantity, isSameCard, ListItem, SharedShoppingList, ShoppingList } from './ShoppingList'
 
 interface StoredItem {
   cardId: string
@@ -19,7 +19,8 @@ interface StoredItem {
   print?: string
   qty: number
   person: string
-  bought: boolean
+  boughtQty?: number
+  bought?: boolean
   addedAt: number
 }
 
@@ -38,6 +39,13 @@ const listShareDocument = (token: string) => doc(listSharesCollection, token)
 const itemField = (itemId: string, field?: keyof StoredItem): FieldPath =>
   field == undefined ? new FieldPath('items', itemId) : new FieldPath('items', itemId, field)
 
+const boughtUpdates = (itemId: string, boughtQty: number): unknown[] => [
+  itemField(itemId, 'boughtQty'),
+  boughtQty,
+  itemField(itemId, 'bought'),
+  deleteField()
+]
+
 const isStoredItem = (entry: unknown): entry is StoredItem => {
   const item = entry as StoredItem
   return (
@@ -50,13 +58,14 @@ const isStoredItem = (entry: unknown): entry is StoredItem => {
 }
 
 const toItem = (id: string, stored: StoredItem): ListItem => {
+  const qty = clampQuantity(stored.qty)
   const item: ListItem = {
     id,
     cardId: stored.cardId,
     setId: stored.setId,
-    qty: clampQuantity(stored.qty),
+    qty,
     person: stored.person,
-    bought: stored.bought == true,
+    boughtQty: typeof stored.boughtQty == 'number' ? clampBought(stored.boughtQty, qty) : stored.bought == true ? qty : 0,
     addedAt: stored.addedAt
   }
   if (typeof stored.print == 'string') {
@@ -71,7 +80,7 @@ const toStoredItem = (item: NewListItem): StoredItem => {
     setId: item.setId,
     qty: clampQuantity(item.qty),
     person: item.person,
-    bought: item.bought,
+    boughtQty: clampBought(item.boughtQty, clampQuantity(item.qty)),
     addedAt: item.addedAt
   }
   if (item.print != undefined) {
@@ -219,11 +228,33 @@ export const addItems = (uid: string, list: ShoppingList, items: NewListItem[]) 
   return updateDoc(listDocument(uid, list.id), 'updatedAt', Date.now(), ...itemUpdates)
 }
 
-export const setItemQuantity = (uid: string, listId: string, itemId: string, qty: number) =>
-  updateDoc(listDocument(uid, listId), itemField(itemId, 'qty'), clampQuantity(qty), 'updatedAt', Date.now())
+export const setItemQuantity = (uid: string, list: ShoppingList, itemId: string, qty: number) => {
+  const item = list.items.find((entry) => entry.id == itemId)
+  if (item == undefined) {
+    return Promise.resolve()
+  }
+  const nextQty = clampQuantity(qty)
+  const boughtUpdate = item.boughtQty > nextQty ? boughtUpdates(itemId, nextQty) : []
+  return updateDoc(listDocument(uid, list.id), itemField(itemId, 'qty'), nextQty, 'updatedAt', Date.now(), ...boughtUpdate)
+}
 
-export const setItemBought = (uid: string, listId: string, itemId: string, bought: boolean) =>
-  updateDoc(listDocument(uid, listId), itemField(itemId, 'bought'), bought, 'updatedAt', Date.now())
+export const setItemBoughtQuantity = (uid: string, list: ShoppingList, itemId: string, boughtQty: number) => {
+  const item = list.items.find((entry) => entry.id == itemId)
+  if (item == undefined) {
+    return Promise.resolve()
+  }
+  return updateDoc(listDocument(uid, list.id), 'updatedAt', Date.now(), ...boughtUpdates(itemId, clampBought(boughtQty, item.qty)))
+}
+
+export const setCardBought = (uid: string, list: ShoppingList, cardId: string, print: string | undefined, bought: boolean) => {
+  const itemUpdates = list.items
+    .filter((item) => isSameCard(item, cardId, print))
+    .flatMap((item) => boughtUpdates(item.id, bought ? item.qty : 0))
+  if (itemUpdates.length == 0) {
+    return Promise.resolve()
+  }
+  return updateDoc(listDocument(uid, list.id), 'updatedAt', Date.now(), ...itemUpdates)
+}
 
 export const setItemPerson = (uid: string, list: ShoppingList, itemId: string, person: string) => {
   const item = list.items.find((entry) => entry.id == itemId)
@@ -232,14 +263,16 @@ export const setItemPerson = (uid: string, list: ShoppingList, itemId: string, p
   }
   const other = list.items.find((entry) => entry.id != itemId && entry.person == person && isSameCard(entry, item.cardId, item.print))
   if (other != undefined) {
+    const mergedQty = clampQuantity(other.qty + item.qty)
     return updateDoc(
       listDocument(uid, list.id),
       itemField(other.id, 'qty'),
-      clampQuantity(other.qty + item.qty),
+      mergedQty,
       itemField(itemId),
       deleteField(),
       'updatedAt',
-      Date.now()
+      Date.now(),
+      ...boughtUpdates(other.id, clampBought(other.boughtQty + item.boughtQty, mergedQty))
     )
   }
   return updateDoc(listDocument(uid, list.id), itemField(itemId, 'person'), person, 'updatedAt', Date.now())
