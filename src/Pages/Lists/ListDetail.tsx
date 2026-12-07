@@ -4,6 +4,7 @@ import { CopyButton } from '../../Components/CopyButton/CopyButton'
 import InfoHint from '../../Components/InfoHint/InfoHint'
 import ListTabs from '../../Components/ListTabs/ListTabs'
 import { HeaderContext } from '../../Header/HeaderProvider'
+import SearchToggle from '../../Header/SearchToggle/SearchToggle'
 import { useCardsOfSets, useEurPerUsd } from '../../util/api/pokemonTGC/hooks'
 import { PokemonCard } from '../../util/api/pokemonTGC/model/PokemonCard'
 import { AuthContext } from '../../util/auth/AuthProvider'
@@ -12,7 +13,10 @@ import { formatPrice, toEur } from '../../util/format/price'
 import { LanguageContext, localizedName, useStrings } from '../../util/ui/language/LanguageProvider'
 import { ListsContext } from '../../util/ui/lists/ListsProvider'
 import { ListItem, maxQuantity } from '../../util/ui/lists/ShoppingList'
+import { matchesSearch, SearchContext } from '../../util/ui/search/SearchProvider'
 import { useDocumentTitle } from '../../util/ui/useDocumentTitle'
+import { useIsMobile } from '../../util/ui/useIsMobile'
+import PokemonSuggestions from '../Pokemon/PokemonSuggestions'
 import pageStyles from '../Page.module.scss'
 import ListSettingsDialog from './ListSettingsDialog'
 import styles from './Lists.module.scss'
@@ -67,6 +71,8 @@ export default function ListDetail() {
   const { setHeaderItem, setBusy } = useContext(HeaderContext)
   const { status, signIn } = useContext(AuthContext)
   const { lists, isLoading, error } = useContext(ListsContext)
+  const { query } = useContext(SearchContext)
+  const isMobile = useIsMobile()
   const navigate = useNavigate()
   const eurPerUsd = useEurPerUsd()
   const t = useStrings()
@@ -117,6 +123,17 @@ export default function ListDetail() {
     [groups]
   )
 
+  const visibleGroups = useMemo(
+    () =>
+      groups
+        .map((group) => ({
+          ...group,
+          rows: group.rows.filter((row) => (row.card == undefined ? query.trim() == '' : matchesSearch(row.card, query)))
+        }))
+        .filter((group) => group.rows.length > 0),
+    [groups, query]
+  )
+
   useDocumentTitle(list?.name, t.lists)
 
   useEffect(() => {
@@ -134,6 +151,7 @@ export default function ListDetail() {
   return (
     <div className={styles.listsPage}>
       <div className={`${pageStyles.backdrop} ${pageStyles.backdropFavorites}`} aria-hidden='true' />
+      <PokemonSuggestions hasLocalResults={visibleGroups.length > 0} />
       <ListTabs />
       {status == 'signedOut' ? (
         <div className={styles.message}>
@@ -200,25 +218,24 @@ export default function ListDetail() {
             </div>
           ) : (
             !isFetching &&
-            groups
-              .filter((group) => group.rows.length > 0)
-              .map((group) => (
-                <section key={group.person} className={styles.group}>
-                  <h2 className={styles.groupHeadline}>
-                    <span>{group.person}</span>
-                    <span className={styles.summaryMeta}>{t.cardCount(group.count)}</span>
-                  </h2>
-                  <ul className={styles.rows}>
-                    {group.rows.map((row) => (
-                      <ListRow key={row.item.id} listId={list.id} people={list.people} row={row} />
-                    ))}
-                  </ul>
-                </section>
-              ))
+            visibleGroups.map((group) => (
+              <section key={group.person} className={styles.group}>
+                <h2 className={styles.groupHeadline}>
+                  <span>{group.person}</span>
+                  <span className={styles.summaryMeta}>{t.cardCount(group.count)}</span>
+                </h2>
+                <ul className={styles.rows}>
+                  {group.rows.map((row) => (
+                    <ListRow key={row.item.id} listId={list.id} people={list.people} row={row} />
+                  ))}
+                </ul>
+              </section>
+            ))
           )}
           {isEditing && <ListSettingsDialog list={list} onDismiss={() => setEditing(false)} onDeleted={() => navigate('/lists')} />}
         </>
       )}
+      {isMobile && <SearchToggle floating />}
     </div>
   )
 }

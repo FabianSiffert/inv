@@ -2,11 +2,14 @@ import { FormEvent, useContext, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import ListTabs from '../../Components/ListTabs/ListTabs'
 import { HeaderContext } from '../../Header/HeaderProvider'
+import SearchToggle from '../../Header/SearchToggle/SearchToggle'
 import { AuthContext } from '../../util/auth/AuthProvider'
 import { useStrings } from '../../util/ui/language/LanguageProvider'
 import { ListsContext } from '../../util/ui/lists/ListsProvider'
 import { listNameMaxLength } from '../../util/ui/lists/ShoppingList'
 import { useDocumentTitle } from '../../util/ui/useDocumentTitle'
+import { useIsMobile } from '../../util/ui/useIsMobile'
+import PokemonSuggestions from '../Pokemon/PokemonSuggestions'
 import pageStyles from '../Page.module.scss'
 import styles from './Lists.module.scss'
 
@@ -14,6 +17,7 @@ export default function Lists() {
   const { setHeaderItem, setBusy } = useContext(HeaderContext)
   const { status, signIn } = useContext(AuthContext)
   const { lists, isLoading, error, createList } = useContext(ListsContext)
+  const isMobile = useIsMobile()
   const navigate = useNavigate()
   const t = useStrings()
   const [name, setName] = useState('')
@@ -46,6 +50,7 @@ export default function Lists() {
   return (
     <div className={styles.listsPage}>
       <div className={`${pageStyles.backdrop} ${pageStyles.backdropFavorites}`} aria-hidden='true' />
+      <PokemonSuggestions />
       <ListTabs />
       {status == 'signedOut' ? (
         <div className={styles.message}>
@@ -102,6 +107,7 @@ export default function Lists() {
           )}
         </>
       )}
+      {isMobile && <SearchToggle floating />}
     </div>
   )
 }
