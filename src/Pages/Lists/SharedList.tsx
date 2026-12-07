@@ -1,6 +1,5 @@
 import { useContext, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { CopyButton } from '../../Components/CopyButton/CopyButton'
 import { HeaderContext } from '../../Header/HeaderProvider'
 import SearchToggle from '../../Header/SearchToggle/SearchToggle'
 import { AuthContext } from '../../util/auth/AuthProvider'
@@ -54,7 +53,7 @@ export default function SharedList() {
   const shared = state.status == 'ready' ? state.shared : undefined
   const list = shared?.list
   const content = useListContent(list)
-  const { visibleRows, exportText, isFetching } = content
+  const { visibleRows, isFetching } = content
 
   useDocumentTitle(list?.name, t.sharedList)
 
@@ -87,7 +86,6 @@ export default function SharedList() {
             <div className={styles.titleRow}>
               <h1 className={pageStyles.pageHeadline}>{list.name}</h1>
               <span className={styles.viewOnlyTag}>{t.viewOnly}</span>
-              {exportText != '' && <CopyButton value={exportText} label={t.copyListAsText} />}
             </div>
             {user?.uid == shared.owner && (
               <div className={styles.ownerHint}>

@@ -54,7 +54,6 @@ export interface ListContent {
   visibleRows: CardRow[]
   people: PersonSummary[]
   total: TotalSummary
-  exportText: string
   isFetching: boolean
   selectedPerson?: string
   selectPerson: (person: string | undefined) => void
@@ -67,23 +66,6 @@ const cardKey = (item: Pick<ListItem, 'cardId' | 'print'>): string =>
   item.print == undefined ? item.cardId : `${item.cardId}#${item.print}`
 
 const isRowDone = (row: Pick<CardRow, 'qty' | 'boughtQty'>): boolean => row.boughtQty >= row.qty
-
-const exportLine = (row: CardRow, showPeople: boolean): string | undefined => {
-  const remaining = row.qty - row.boughtQty
-  if (remaining <= 0) {
-    return undefined
-  }
-  const details =
-    row.card == undefined
-      ? undefined
-      : [`${row.card.set.name} ${row.card.number}`, row.print].filter((part) => part != undefined).join(', ')
-  const name = row.card == undefined ? row.cardId : `${row.card.name} (${details})`
-  const people = row.items
-    .filter((item) => item.qty > item.boughtQty)
-    .map((item) => `${item.person} ${item.qty - item.boughtQty}`)
-    .join(', ')
-  return showPeople ? `${remaining}× ${name} — ${people}` : `${remaining}× ${name}`
-}
 
 export const useListContent = (list: ShoppingList | undefined): ListContent => {
   const { query } = useContext(SearchContext)
@@ -169,8 +151,6 @@ export const useListContent = (list: ShoppingList | undefined): ListContent => {
     }
   }, [rows, eurPerUsd])
 
-  const exportText = useMemo(() => rows.flatMap((row) => exportLine(row, personOrder.length > 1) ?? []).join('\n'), [rows, personOrder])
-
   const selectedPerson = chosenPerson != undefined && personOrder.includes(chosenPerson) ? chosenPerson : undefined
 
   const visibleRows = useMemo(
@@ -183,7 +163,7 @@ export const useListContent = (list: ShoppingList | undefined): ListContent => {
     [rows, selectedPerson, query]
   )
 
-  return { rows, visibleRows, people, total, exportText, isFetching, selectedPerson, selectPerson: setChosenPerson, colorOf }
+  return { rows, visibleRows, people, total, isFetching, selectedPerson, selectPerson: setChosenPerson, colorOf }
 }
 
 interface ListViewProps {

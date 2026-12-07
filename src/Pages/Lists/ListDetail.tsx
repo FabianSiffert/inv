@@ -1,6 +1,5 @@
 import { useContext, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { CopyButton } from '../../Components/CopyButton/CopyButton'
 import ListTabs from '../../Components/ListTabs/ListTabs'
 import { HeaderContext } from '../../Header/HeaderProvider'
 import SearchToggle from '../../Header/SearchToggle/SearchToggle'
@@ -29,7 +28,7 @@ export default function ListDetail() {
 
   const list = lists.find((entry) => entry.id == id)
   const content = useListContent(list)
-  const { visibleRows, exportText, isFetching } = content
+  const { visibleRows, isFetching } = content
 
   useDocumentTitle(list?.name, t.lists)
 
@@ -82,7 +81,6 @@ export default function ListDetail() {
             >
               {list.shareToken == undefined ? t.share : t.shared}
             </button>
-            {exportText != '' && <CopyButton value={exportText} label={t.copyListAsText} />}
           </div>
           {error && (
             <div className={styles.error} role='alert'>
