@@ -15,7 +15,7 @@ interface ContextProps {
   addPerson: (listId: string, person: string) => void
   renamePerson: (listId: string, from: string, to: string) => void
   removePerson: (listId: string, person: string) => void
-  addCard: (listId: string, card: PokemonCard, print: string | undefined, person: string, qty: number) => void
+  addCard: (listId: string, card: PokemonCard, print: string | undefined, people: string[], qty: number) => void
   setQuantity: (listId: string, itemId: string, qty: number) => void
   setBought: (listId: string, itemId: string, bought: boolean) => void
   setPerson: (listId: string, itemId: string, person: string) => void
@@ -157,19 +157,23 @@ const ListsProvider: React.FC<Props> = ({ children }) => {
   )
 
   const addCard = useCallback(
-    (listId: string, card: PokemonCard, print: string | undefined, person: string, qty: number) => {
-      const item: NewListItem = {
-        cardId: card.id,
-        setId: card.set.id,
-        qty: clampQuantity(qty),
-        person,
-        bought: false,
-        addedAt: Date.now()
-      }
-      if (print != undefined) {
-        item.print = print
-      }
-      runOnList(listId, (module, owner, list) => module.addItem(owner, list, item))
+    (listId: string, card: PokemonCard, print: string | undefined, people: string[], qty: number) => {
+      const addedAt = Date.now()
+      const items = [...new Set(people)].map((person): NewListItem => {
+        const item: NewListItem = {
+          cardId: card.id,
+          setId: card.set.id,
+          qty: clampQuantity(qty),
+          person,
+          bought: false,
+          addedAt
+        }
+        if (print != undefined) {
+          item.print = print
+        }
+        return item
+      })
+      runOnList(listId, (module, owner, list) => module.addItems(owner, list, items))
     },
     [runOnList]
   )

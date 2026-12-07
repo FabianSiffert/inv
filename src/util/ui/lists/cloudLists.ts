@@ -123,18 +123,17 @@ export const removePerson = (uid: string, list: ShoppingList, person: string) =>
   )
 }
 
-export const addItem = (uid: string, list: ShoppingList, item: NewListItem) => {
-  const existing = list.items.find((entry) => entry.person == item.person && isSameCard(entry, item.cardId, item.print))
-  if (existing != undefined) {
-    return updateDoc(
-      listDocument(uid, list.id),
-      itemField(existing.id, 'qty'),
-      clampQuantity(existing.qty + item.qty),
-      'updatedAt',
-      Date.now()
-    )
+export const addItems = (uid: string, list: ShoppingList, items: NewListItem[]) => {
+  if (items.length == 0) {
+    return Promise.resolve()
   }
-  return updateDoc(listDocument(uid, list.id), itemField(newId(uid)), toStoredItem(item), 'updatedAt', Date.now())
+  const itemUpdates = items.flatMap((item): unknown[] => {
+    const existing = list.items.find((entry) => entry.person == item.person && isSameCard(entry, item.cardId, item.print))
+    return existing == undefined
+      ? [itemField(newId(uid)), toStoredItem(item)]
+      : [itemField(existing.id, 'qty'), clampQuantity(existing.qty + item.qty)]
+  })
+  return updateDoc(listDocument(uid, list.id), 'updatedAt', Date.now(), ...itemUpdates)
 }
 
 export const setItemQuantity = (uid: string, listId: string, itemId: string, qty: number) =>

@@ -15,17 +15,29 @@ interface AddToListProps {
 
 interface LastChoice {
   listId: string
-  person: string
+  people: string[]
+}
+
+interface StoredChoice {
+  listId?: unknown
+  people?: unknown
+  person?: unknown
 }
 
 const lastChoiceStorageKey = 'inv-last-list-choice'
 
 const readLastChoice = (): LastChoice | undefined => {
   try {
-    const parsed = JSON.parse(window.localStorage.getItem(lastChoiceStorageKey) ?? 'null') as Partial<LastChoice> | null
-    return typeof parsed?.listId == 'string' && typeof parsed.person == 'string'
-      ? { listId: parsed.listId, person: parsed.person }
-      : undefined
+    const parsed = JSON.parse(window.localStorage.getItem(lastChoiceStorageKey) ?? 'null') as StoredChoice | null
+    if (typeof parsed?.listId != 'string') {
+      return undefined
+    }
+    const people = Array.isArray(parsed.people)
+      ? parsed.people.filter((person): person is string => typeof person == 'string')
+      : typeof parsed.person == 'string'
+        ? [parsed.person]
+        : []
+    return { listId: parsed.listId, people }
   } catch {
     return undefined
   }
@@ -103,7 +115,7 @@ function AddForm({ card, print, onClose }: AddFormProps) {
   const [listId, setListId] = useState<string | undefined>(() =>
     lastChoice != undefined && lists.some((list) => list.id == lastChoice.listId) ? lastChoice.listId : newestFirst[0]?.id
   )
-  const [person, setPerson] = useState<string | undefined>(lastChoice?.person)
+  const [selectedPeople, setSelectedPeople] = useState<string[]>(lastChoice?.people ?? [])
   const [qty, setQty] = useState(1)
   const [isCreating, setCreating] = useState(lists.length == 0)
   const [newName, setNewName] = useState('')
@@ -116,7 +128,13 @@ function AddForm({ card, print, onClose }: AddFormProps) {
   }
 
   const list = lists.find((entry) => entry.id == listId)
-  const chosenPerson = list == undefined ? undefined : person != undefined && list.people.includes(person) ? person : list.people[0]
+  const chosenPeople = useMemo(() => {
+    if (list == undefined) {
+      return []
+    }
+    const selected = list.people.filter((person) => selectedPeople.includes(person))
+    return selected.length > 0 ? selected : list.people.slice(0, 1)
+  }, [list, selectedPeople])
   const trimmedName = newName.trim()
 
   const create = async () => {
@@ -131,12 +149,20 @@ function AddForm({ card, print, onClose }: AddFormProps) {
     }
   }
 
+  const togglePerson = (person: string) => {
+    if (!chosenPeople.includes(person)) {
+      setSelectedPeople([...chosenPeople, person])
+    } else if (chosenPeople.length > 1) {
+      setSelectedPeople(chosenPeople.filter((entry) => entry != person))
+    }
+  }
+
   const submit = () => {
-    if (list == undefined || chosenPerson == undefined) {
+    if (list == undefined || chosenPeople.length == 0) {
       return
     }
-    addCard(list.id, card, print, chosenPerson, qty)
-    writeLastChoice({ listId: list.id, person: chosenPerson })
+    addCard(list.id, card, print, chosenPeople, qty)
+    writeLastChoice({ listId: list.id, people: chosenPeople })
     onClose()
   }
 
@@ -193,15 +219,15 @@ function AddForm({ card, print, onClose }: AddFormProps) {
       {list != undefined && list.people.length > 1 && (
         <div className={styles.group}>
           <span className={styles.label}>{t.listFor}</span>
-          <div className={styles.options} role='radiogroup' aria-label={t.listFor}>
+          <div className={styles.options} role='group' aria-label={t.listFor}>
             {list.people.map((entry) => (
               <button
                 key={entry}
                 type='button'
-                role='radio'
-                aria-checked={entry == chosenPerson}
-                className={entry == chosenPerson ? `${styles.option} ${styles.current}` : styles.option}
-                onClick={() => setPerson(entry)}
+                role='checkbox'
+                aria-checked={chosenPeople.includes(entry)}
+                className={chosenPeople.includes(entry) ? `${styles.option} ${styles.current}` : styles.option}
+                onClick={() => togglePerson(entry)}
               >
                 {entry}
               </button>
@@ -230,7 +256,7 @@ function AddForm({ card, print, onClose }: AddFormProps) {
         <button type='button' className={styles.textButton} onClick={onClose}>
           {t.cancel}
         </button>
-        <button type='button' className={styles.primaryButton} disabled={list == undefined || chosenPerson == undefined} onClick={submit}>
+        <button type='button' className={styles.primaryButton} disabled={list == undefined || chosenPeople.length == 0} onClick={submit}>
           {t.addCardToList}
         </button>
       </div>
