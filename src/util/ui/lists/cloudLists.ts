@@ -278,5 +278,13 @@ export const setItemPerson = (uid: string, list: ShoppingList, itemId: string, p
   return updateDoc(listDocument(uid, list.id), itemField(itemId, 'person'), person, 'updatedAt', Date.now())
 }
 
+export const removeCard = (uid: string, list: ShoppingList, cardId: string, print: string | undefined) => {
+  const itemUpdates = list.items.filter((item) => isSameCard(item, cardId, print)).flatMap((item) => [itemField(item.id), deleteField()])
+  if (itemUpdates.length == 0) {
+    return Promise.resolve()
+  }
+  return updateDoc(listDocument(uid, list.id), 'updatedAt', Date.now(), ...itemUpdates)
+}
+
 export const removeItem = (uid: string, listId: string, itemId: string) =>
   updateDoc(listDocument(uid, listId), itemField(itemId), deleteField(), 'updatedAt', Date.now())

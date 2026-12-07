@@ -54,7 +54,7 @@ export default function SharedList() {
   const shared = state.status == 'ready' ? state.shared : undefined
   const list = shared?.list
   const content = useListContent(list)
-  const { visibleGroups, exportText, isFetching } = content
+  const { visibleRows, exportText, isFetching } = content
 
   useDocumentTitle(list?.name, t.sharedList)
 
@@ -71,7 +71,7 @@ export default function SharedList() {
   return (
     <div className={styles.listsPage}>
       <div className={`${pageStyles.backdrop} ${pageStyles.backdropFavorites}`} aria-hidden='true' />
-      <PokemonSuggestions hasLocalResults={visibleGroups.length > 0} />
+      <PokemonSuggestions hasLocalResults={visibleRows.length > 0} />
       {state.status == 'missing' || state.status == 'failed' ? (
         <div className={styles.message}>
           <div className={styles.headline}>{state.status == 'missing' ? t.sharedListMissing : t.sharedListFailed}</div>

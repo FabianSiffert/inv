@@ -242,7 +242,9 @@ Each list is a document at `users/<uid>/lists/<listId>`:
 once; items written before it existed carry `bought: true/false` instead, which is read as all or
 nothing and removed on the next write to that item. An item may also carry `print` for one specific
 printing. The same card for the same person is one item whose
-`qty` grows; the same card for two people is two items.
+`qty` grows; the same card for two people is two items. The list page folds those back into one
+row per card, with a chip per person showing what they want and have bought; "copy as text" lists
+only the copies still to buy.
 
 - **Writes**: every change is an `updateDoc` on the fields it touches (`items.<itemId>.qty` and so
   on) plus `updatedAt`. Renaming or removing a person rewrites the `person` of their items, or

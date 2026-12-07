@@ -29,7 +29,7 @@ export default function ListDetail() {
 
   const list = lists.find((entry) => entry.id == id)
   const content = useListContent(list)
-  const { visibleGroups, exportText, isFetching } = content
+  const { visibleRows, exportText, isFetching } = content
 
   useDocumentTitle(list?.name, t.lists)
 
@@ -46,7 +46,7 @@ export default function ListDetail() {
   return (
     <div className={styles.listsPage}>
       <div className={`${pageStyles.backdrop} ${pageStyles.backdropFavorites}`} aria-hidden='true' />
-      <PokemonSuggestions hasLocalResults={visibleGroups.length > 0} />
+      <PokemonSuggestions hasLocalResults={visibleRows.length > 0} />
       <ListTabs />
       {status == 'signedOut' ? (
         <div className={styles.message}>

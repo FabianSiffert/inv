@@ -21,6 +21,7 @@ interface ContextProps {
   setCardBought: (listId: string, cardId: string, print: string | undefined, bought: boolean) => void
   setPerson: (listId: string, itemId: string, person: string) => void
   removeItem: (listId: string, itemId: string) => void
+  removeCard: (listId: string, cardId: string, print: string | undefined) => void
   shareList: (listId: string) => Promise<void>
   stopSharingList: (listId: string) => Promise<void>
 }
@@ -40,6 +41,7 @@ export const ListsContext = createContext<ContextProps>({
   setCardBought: () => {},
   setPerson: () => {},
   removeItem: () => {},
+  removeCard: () => {},
   shareList: async () => {},
   stopSharingList: async () => {}
 })
@@ -141,6 +143,12 @@ const ListsProvider: React.FC<Props> = ({ children }) => {
 
   const deleteList = useCallback(
     (listId: string) => runOnList(listId, (module, owner, list) => module.deleteList(owner, list)),
+    [runOnList]
+  )
+
+  const removeCard = useCallback(
+    (listId: string, cardId: string, print: string | undefined) =>
+      runOnList(listId, (module, owner, list) => module.removeCard(owner, list, cardId, print)),
     [runOnList]
   )
 
@@ -252,6 +260,7 @@ const ListsProvider: React.FC<Props> = ({ children }) => {
       setCardBought,
       setPerson,
       removeItem,
+      removeCard,
       shareList,
       stopSharingList
     }),
@@ -271,6 +280,7 @@ const ListsProvider: React.FC<Props> = ({ children }) => {
       setCardBought,
       setPerson,
       removeItem,
+      removeCard,
       shareList,
       stopSharingList
     ]
